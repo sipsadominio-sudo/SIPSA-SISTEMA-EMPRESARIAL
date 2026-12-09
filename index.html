@@ -2,483 +2,795 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#14243a">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
 <title>SIPSA | Sistema Empresarial</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f4f7;color:#26364a}
-button,input,select{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#14243a,#315b80)}
-.login-box{background:white;width:100%;max-width:390px;padding:35px;border-radius:14px}
-.logo{text-align:center;margin-bottom:28px}
-.logo h1{font-size:38px;letter-spacing:5px;color:#14243a;margin:0}
-.logo p{font-size:11px;letter-spacing:3px;color:#8290a1}
-label{display:block;font-size:13px;font-weight:bold;margin:15px 0 7px}
-input,select{width:100%;padding:12px;border:1px solid #dce2e9;border-radius:6px;background:white}
-.primary{background:#234e78;color:white;border:0;border-radius:6px;padding:12px 17px}
-.login-box .primary{width:100%;margin-top:22px}
-.error{color:#c0392b;font-size:13px;margin-top:12px}
-.layout{display:flex;min-height:100vh}
-.sidebar{width:245px;background:#14243a;color:white;padding:22px 14px;flex-shrink:0}
-.brand{padding:8px 12px 22px;border-bottom:1px solid #ffffff25}
-.brand h2{margin:0;letter-spacing:4px;font-size:27px}
-.brand small{color:#b8c7d8;font-size:10px;letter-spacing:1px}
-.menu{margin-top:20px}
-.menu button{display:block;width:100%;padding:13px;border:0;border-radius:6px;background:transparent;color:#d5dfeb;text-align:left;margin-bottom:4px;font-size:14px}
-.menu button:hover,.menu button.active{background:#ffffff20;color:white}
-.logout{width:100%;padding:12px;background:#ffffff12;color:white;border:1px solid #ffffff35;border-radius:6px;margin-top:25px}
-.main{flex:1;min-width:0}
-.topbar{background:white;padding:18px 25px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5eaf0;gap:10px}
-.topbar h3{margin:0}
-.topbar span{font-size:12px;color:#8290a1}
-.content{padding:26px;max-width:1250px;margin:auto}
-.welcome{margin-bottom:24px}
-.welcome h1{margin:0 0 8px}
-.welcome p{color:#8290a1;margin:0}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
-.card,.panel{background:white;border:1px solid #e5eaf0;border-radius:10px;padding:21px}
-.card small{color:#8290a1}
-.card h2{font-size:20px;color:#14243a;margin:12px 0 5px}
-.card p{font-size:12px;color:#8290a1;margin:0}
-.panel{margin-top:20px}
-.panel h2{font-size:18px;margin:0 0 18px}
-.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.secondary{background:#edf1f5;color:#26364a;border:0;padding:11px 15px;border-radius:6px}
-.table-wrap{overflow-x:auto;margin-top:20px}
-table{border-collapse:collapse;width:100%;min-width:550px;font-size:13px}
-th,td{padding:12px;text-align:left;border-bottom:1px solid #e5eaf0}
-th{background:#f5f7fa;color:#506176}
-.empty{text-align:center;color:#8290a1;padding:25px}
-.notice{padding:14px;background:#f4f6f9;border-radius:7px;color:#64748b;font-size:13px;line-height:1.6}
-.status{font-size:12px;color:#16834b}
-@media(max-width:760px){
-.layout{display:block}
-.sidebar{width:100%;padding:12px}
-.brand{padding:7px;border:0}
-.menu{display:none;flex-wrap:wrap;margin-top:10px}
-.menu.open{display:flex}
-.menu button{width:auto;padding:10px}
-.logout{width:auto;margin-top:8px}
-.topbar{padding:15px}
-.content{padding:15px}
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background: #f1f4f8;
+    color: #172235;
+    min-height: 100vh;
+}
+
+button, input {
+    font-family: inherit;
+}
+
+.login-screen {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #101827, #1b3555);
+}
+
+.login-box {
+    background: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 30px;
+    border-radius: 16px;
+    box-shadow: 0 15px 50px #0004;
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.logo h1 {
+    font-size: 36px;
+    font-weight: 800;
+    color: #173b63;
+    letter-spacing: 3px;
+}
+
+.logo p {
+    color: #718096;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.login-box h2 {
+    font-size: 21px;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.field {
+    margin-bottom: 18px;
+}
+
+.field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.field input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d8e0ea;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+.field input:focus {
+    border-color: #2865a0;
+}
+
+.primary-btn {
+    width: 100%;
+    border: none;
+    background: #173b63;
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.primary-btn:hover {
+    background: #245786;
+}
+
+.message {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 12px;
+    color: #c0392b;
+}
+
+#app {
+    display: none;
+}
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 250px;
+    height: 100vh;
+    background: #101827;
+    color: white;
+    padding: 25px 16px;
+    overflow-y: auto;
+}
+
+.sidebar-logo {
+    text-align: center;
+    padding: 10px 0 30px;
+    border-bottom: 1px solid #344155;
+}
+
+.sidebar-logo h2 {
+    font-size: 28px;
+    letter-spacing: 3px;
+}
+
+.sidebar-logo p {
+    color: #aebbd0;
+    font-size: 10px;
+    margin-top: 7px;
+}
+
+.menu-title {
+    font-size: 10px;
+    color: #8293a9;
+    margin: 25px 10px 12px;
+    font-weight: 700;
+}
+
+.menu button {
+    width: 100%;
+    padding: 13px 12px;
+    margin-bottom: 5px;
+    background: transparent;
+    border: none;
+    color: #d6deea;
+    text-align: left;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.menu button:hover,
+.menu button.active {
+    background: #23466e;
+    color: white;
+}
+
+.main {
+    margin-left: 250px;
+    min-height: 100vh;
+}
+
+.topbar {
+    background: white;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e4e9f0;
+}
+
+.topbar h2 {
+    font-size: 19px;
+}
+
+.user-info {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.content {
+    padding: 30px;
+}
+
+.welcome {
+    margin-bottom: 28px;
+}
+
+.welcome h1 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #7b8798;
+    font-size: 12px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.module-card {
+    background: white;
+    padding: 23px;
+    border-radius: 12px;
+    border: 1px solid #e5eaf1;
+    cursor: pointer;
+    transition: .2s;
+    min-height: 135px;
+}
+
+.module-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px #17223512;
+    border-color: #9ab6d5;
+}
+
+.module-icon {
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.module-card h3 {
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.module-card p {
+    font-size: 11px;
+    color: #8490a0;
+    line-height: 1.5;
+}
+
+.section-view {
+    display: none;
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    min-height: 250px;
+}
+
+.section-view h2 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.section-view p {
+    color: #758195;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.logout-btn {
+    background: #9d3434 !important;
+    margin-top: 25px;
+}
+
+.footer {
+    margin-top: 35px;
+    text-align: center;
+    color: #a0a9b6;
+    font-size: 10px;
+}
+
+.mobile-menu {
+    display: none;
+    border: none;
+    background: #173b63;
+    color: white;
+    padding: 9px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+@media(max-width: 950px) {
+    .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        display: none;
+        z-index: 10;
+        width: 260px;
+    }
+
+    .sidebar.open {
+        display: block;
+    }
+
+    .main {
+        margin-left: 0;
+    }
+
+    .topbar {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .topbar h2 {
+        font-size: 15px;
+    }
+
+    .mobile-menu {
+        display: block;
+    }
+
+    .content {
+        padding: 20px 15px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .welcome h1 {
+        font-size: 21px;
+    }
+
+    .section-view {
+        padding: 20px;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<!-- INICIO DE SESION -->
-<div class="login" id="loginScreen">
- <div class="login-box">
-  <div class="logo">
-   <h1>SIPSA</h1>
-   <p>SISTEMA EMPRESARIAL</p>
-  </div>
-  <form id="loginForm">
-   <label>Correo electrónico</label>
-   <input id="email" type="email" placeholder="Correo autorizado" required>
-   <label>Contraseña</label>
-   <input id="password" type="password" placeholder="Contraseña" required>
-   <button class="primary" type="submit" id="loginButton">INGRESAR AL SISTEMA</button>
-   <div id="loginError" class="error"></div>
-  </form>
- </div>
+<!-- ACCESO AL SISTEMA -->
+
+<div class="login-screen" id="loginScreen">
+
+    <div class="login-box">
+
+        <div class="logo">
+            <h1>SIPSA</h1>
+            <p>SISTEMA EMPRESARIAL</p>
+        </div>
+
+        <h2>Ingreso al sistema</h2>
+
+        <form id="loginForm">
+
+            <div class="field">
+                <label>Correo electrónico</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Ingrese su correo"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label>Contraseña</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Ingrese su contraseña"
+                    required
+                >
+            </div>
+
+            <button class="primary-btn" type="submit">
+                INGRESAR AL SISTEMA
+            </button>
+
+            <div class="message" id="loginMessage"></div>
+
+        </form>
+
+    </div>
+
 </div>
 
-<!-- APLICACION -->
-<div id="app" class="layout hidden">
- <aside class="sidebar">
-  <div class="brand">
-   <h2>SIPSA</h2>
-   <small>SISTEMA EMPRESARIAL</small>
-  </div>
-  <button class="secondary" style="margin-top:12px" onclick="toggleMenu()">☰ Menú</button>
-  <nav class="menu" id="menu">
-   <button class="active" onclick="showPage('Inicio',this)">⌂ Inicio</button>
-   <button onclick="showPage('Facturas',this)">▤ Facturas</button>
-   <button onclick="showPage('Ingresos',this)">↗ Ingresos</button>
-   <button onclick="showPage('Egresos',this)">↘ Egresos</button>
-   <button onclick="showPage('Cheques',this)">▣ Cheques</button>
-   <button onclick="showPage('Procesos del día',this)">◷ Procesos del día</button>
-   <button onclick="showPage('Clientes',this)">♙ Clientes</button>
-   <button onclick="showPage('Documentos',this)">▧ Documentos</button>
-   <button onclick="showPage('Cuentas',this)">▤ Saldos en cuentas</button>
-   <button onclick="showPage('Configuración',this)">⚙ Configuración</button>
-  </nav>
-  <button class="logout" onclick="logout()">Cerrar sesión</button>
- </aside>
 
- <main class="main">
-  <header class="topbar">
-   <h3 id="pageTitle">Inicio</h3>
-   <span id="userEmail"></span>
-  </header>
-  <div class="content" id="content"></div>
- </main>
+<!-- SISTEMA PRINCIPAL -->
+
+<div id="app">
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-logo">
+            <h2>SIPSA</h2>
+            <p>SISTEMA EMPRESARIAL</p>
+        </div>
+
+        <div class="menu-title">MENÚ PRINCIPAL</div>
+
+        <nav class="menu">
+
+            <button class="active" onclick="showHome(this)">
+                🏠 Inicio
+            </button>
+
+            <button onclick="showSection('Facturas',this)">
+                📄 Facturas
+            </button>
+
+            <button onclick="showSection('Ingresos',this)">
+                💰 Ingresos
+            </button>
+
+            <button onclick="showSection('Egresos',this)">
+                💸 Egresos
+            </button>
+
+            <button onclick="showSection('Cheques',this)">
+                🧾 Cheques
+            </button>
+
+            <button onclick="showSection('Procesos del día',this)">
+                📋 Procesos del día
+            </button>
+
+            <button onclick="showSection('Clientes',this)">
+                👥 Clientes
+            </button>
+
+            <button onclick="showSection('Documentos',this)">
+                📁 Documentos
+            </button>
+
+            <button onclick="showSection('Saldo actual en cuentas',this)">
+                🏦 Saldo actual en cuentas
+            </button>
+
+            <button onclick="showSection('Configuración',this)">
+                ⚙️ Configuración
+            </button>
+
+            <button class="logout-btn" onclick="logout()">
+                ↪ Cerrar sesión
+            </button>
+
+        </nav>
+
+    </aside>
+
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div style="display:flex;align-items:center;gap:12px">
+                <button class="mobile-menu" onclick="toggleMenu()">
+                    ☰
+                </button>
+                <h2>Sistema Empresarial SIPSA</h2>
+            </div>
+
+            <div class="user-info" id="userInfo">
+                Usuario conectado
+            </div>
+
+        </header>
+
+
+        <div class="content">
+
+            <section id="homeView">
+
+                <div class="welcome">
+                    <h1>Bienvenido a SIPSA</h1>
+                    <p>Panel de control del sistema empresarial.</p>
+                </div>
+
+                <div class="cards">
+
+                    <div class="module-card" onclick="openCard('Facturas')">
+                        <div class="module-icon">📄</div>
+                        <h3>Facturas</h3>
+                        <p>Control y consulta de facturación.</p>
+                    </div>
+
+                    <div class="module-card" onclick="openCard('Ingresos')">
+                        <div class="module-icon">💰</div>
+                        <h3>Ingresos</h3>
+                        <p>Control de ingresos y pagos previstos.</p>
+                    </div>
+
+                    <div class="module-card" onclick="openCard('Egresos')">
+                        <div class="module-icon">💸</div>
+                        <h3>Egresos</h3>
+                        <p>Control de gastos y salarios.</p>
+                    </div>
+
+                    <div class="module-card" onclick="openCard('Cheques')">
+                        <div class="module-icon">🧾</div>
+                        <h3>Cheques</h3>
+                        <p>Registro y consulta de cheques emitidos.</p>
+                    </div>
+
+                    <div class="module-card" onclick="openCard('Procesos del día')">
+                        <div class="module-icon">📋</div>
+                        <h3>Procesos del día</h3>
+                        <p>Control de servicios y procesos.</p>
+                    </div>
+
+                    <div class="module-card" onclick="openCard('Clientes')">
+                        <div class="module-icon">👥</div>
+                        <h3>Clientes</h3>
+                        <p>Directorio de empresas y contactos.</p>
+                    </div>
+
+                    <div class="module-card" onclick="openCard('Documentos')">
+                        <div class="module-icon">📁</div>
+                        <h3>Documentos</h3>
+                        <p>Documentación institucional.</p>
+                    </div>
+
+                    <div class="module-card" onclick="openCard('Saldo actual en cuentas')">
+                        <div class="module-icon">🏦</div>
+                        <h3>Saldo actual en cuentas</h3>
+                        <p>Consulta de saldos disponibles.</p>
+                    </div>
+
+                    <div class="module-card" onclick="openCard('Configuración')">
+                        <div class="module-icon">⚙️</div>
+                        <h3>Configuración</h3>
+                        <p>Configuración general del sistema.</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <section class="section-view" id="sectionView">
+
+                <h2 id="sectionTitle"></h2>
+
+                <p id="sectionDescription"></p>
+
+            </section>
+
+
+            <div class="footer">
+                SIPSA | Sistema Empresarial
+            </div>
+
+        </div>
+
+    </main>
+
 </div>
+
 
 <script>
-// =======================================
-// CONFIGURACION DE SUPABASE
-// =======================================
+
+// ======================================
+// CONEXIÓN CON SUPABASE
+// ======================================
 
 const SUPABASE_URL = "PEGA_AQUI_TU_PROJECT_URL";
+
 const SUPABASE_KEY = "PEGA_AQUI_TU_PUBLISHABLE_KEY";
 
-let db = null;
-let currentUser = null;
-let currentModule = null;
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
-if(window.supabase &&
-   SUPABASE_URL.startsWith("https://") &&
-   SUPABASE_KEY.startsWith("sb_publishable_")){
- db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-}
 
-// =======================================
-// MODULOS Y CAMPOS
-// =======================================
+// ======================================
+// INICIAR SESIÓN
+// ======================================
 
-const modules = {
- "Facturas":{
-  table:"facturas",
-  fields:[
-   ["mes","Mes","month"],
-   ["empresa","Empresa","text"],
-   ["motivo","Motivo","text"],
-   ["numero_factura","Número de factura","text"],
-   ["monto_quetzales","Monto en quetzales","number"],
-   ["fecha_emision","Fecha de emisión","date"],
-   ["dictamen","Dictamen","text"]
-  ]
- },
- "Ingresos":{
-  table:"ingresos",
-  fields:[
-   ["mes","Mes","month"],
-   ["empresa","Empresa","text"],
-   ["motivo","Motivo","text"],
-   ["monto","Monto","number"],
-   ["fecha_prevista_pago","Fecha prevista de pago","date"],
-   ["fecha_pago","Fecha de pago","date"],
-   ["dictamen","Dictamen","text"]
-  ]
- },
- "Egresos":{
-  table:"egresos",
-  fields:[
-   ["mes","Mes","month"],
-   ["tipo_egreso","Tipo de egreso","text"],
-   ["detalle","Detalle","text"],
-   ["monto","Monto","number"],
-   ["dictamen","Dictamen","text"]
-  ]
- },
- "Cheques":{
-  table:"cheques",
-  fields:[
-   ["fecha","Fecha","date"],
-   ["numero","Número de cheque","text"],
-   ["beneficiario","Beneficiario","text"],
-   ["concepto","Concepto","text"],
-   ["monto","Monto","number"]
-  ]
- },
- "Procesos del día":{
-  table:"procesos",
-  fields:[
-   ["empresa","Empresa","text"],
-   ["servicio","Servicio","text"],
-   ["fecha","Fecha","date"],
-   ["monto","Monto","number"],
-   ["poligrafista","Poligrafista","text"]
-  ]
- },
- "Clientes":{
-  table:"clientes",
-  fields:[
-   ["empresa","Empresa","text"]
-  ]
- },
- "Cuentas":{
-  table:"cuentas",
-  fields:[
-   ["nombre_cuenta","Nombre de cuenta","text"],
-   ["banco","Banco","text"],
-   ["saldo_actual","Saldo actual","number"]
-  ]
- }
-};
+const loginForm = document.getElementById("loginForm");
 
-// =======================================
-// AUTENTICACION
-// =======================================
+loginForm.addEventListener("submit", async function(event) {
 
-document.getElementById("loginForm").addEventListener("submit",async function(e){
- e.preventDefault();
+    event.preventDefault();
 
- const error = document.getElementById("loginError");
- const button = document.getElementById("loginButton");
+    const email = document.getElementById("email").value.trim();
 
- error.textContent="";
+    const password = document.getElementById("password").value;
 
- if(!db){
-  error.textContent="Falta configurar la URL y la Publishable Key de Supabase.";
-  return;
- }
+    const message = document.getElementById("loginMessage");
 
- button.disabled=true;
- button.textContent="VERIFICANDO...";
+    message.textContent = "Verificando acceso...";
 
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
 
- const {data,error:authError}=await db.auth.signInWithPassword({
-  email,password
- });
+    if (error) {
+        message.textContent = "Correo o contraseña incorrectos.";
+        return;
+    }
 
- button.disabled=false;
- button.textContent="INGRESAR AL SISTEMA";
+    showApplication(data.user);
 
- if(authError){
-  error.textContent="No se pudo ingresar. Verifica el correo y la contraseña.";
-  return;
- }
-
- currentUser=data.user;
- openApp();
 });
 
-async function openApp(){
- document.getElementById("loginScreen").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
- document.getElementById("userEmail").textContent=currentUser.email;
- showPage("Inicio");
-}
 
-async function checkSession(){
- if(!db)return;
- const {data}=await db.auth.getSession();
- if(data.session){
-  currentUser=data.session.user;
-  openApp();
- }
-}
+// ======================================
+// MOSTRAR SISTEMA
+// ======================================
 
-async function logout(){
- if(db) await db.auth.signOut();
- currentUser=null;
- document.getElementById("app").classList.add("hidden");
- document.getElementById("loginScreen").classList.remove("hidden");
- document.getElementById("password").value="";
-}
+function showApplication(user) {
 
-function toggleMenu(){
- document.getElementById("menu").classList.toggle("open");
-}
+    document.getElementById("loginScreen").style.display = "none";
 
-// =======================================
-// NAVEGACION
-// =======================================
+    document.getElementById("app").style.display = "block";
 
-function showPage(name,button){
- document.getElementById("pageTitle").textContent=name;
+    document.getElementById("userInfo").textContent = user.email;
 
- document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("active"));
- if(button)button.classList.add("active");
-
- if(name==="Inicio")renderHome();
- else if(modules[name])renderModule(name);
- else renderInformation(name);
-
- document.getElementById("menu").classList.remove("open");
-}
-
-// =======================================
-// PANEL PRINCIPAL
-// =======================================
-
-async function renderHome(){
- const content=document.getElementById("content");
-
- content.innerHTML=`
- <div class="welcome">
-  <h1>Bienvenido a SIPSA</h1>
-  <p>Sistema Empresarial de gestión administrativa y financiera.</p>
- </div>
-
- <div class="cards">
-  <div class="card"><small>Facturación</small><h2>Facturas</h2><p>Control de facturación empresarial</p></div>
-  <div class="card"><small>Finanzas</small><h2>Ingresos</h2><p>Seguimiento de pagos</p></div>
-  <div class="card"><small>Finanzas</small><h2>Egresos</h2><p>Control de gastos y salarios</p></div>
-  <div class="card"><small>Finanzas</small><h2>Cheques</h2><p>Registro de cheques emitidos</p></div>
-  <div class="card"><small>Operaciones</small><h2>Procesos</h2><p>Control de servicios diarios</p></div>
-  <div class="card"><small>Empresas</small><h2>Clientes</h2><p>Directorio empresarial</p></div>
- </div>
-
- <div class="panel">
-  <h2>Resumen del sistema</h2>
-  <div class="notice">Selecciona un módulo del menú para consultar y administrar la información de SIPSA.</div>
- </div>`;
+    showHome(document.querySelector(".menu button"));
 
 }
 
-// =======================================
-// MODULOS: FORMULARIOS Y REGISTROS
-// =======================================
 
-async function renderModule(name){
- currentModule=name;
- const config=modules[name];
- const content=document.getElementById("content");
+// ======================================
+// VERIFICAR SESIÓN EXISTENTE
+// ======================================
 
- content.innerHTML=`
- <div class="welcome">
-  <h1>${name}</h1>
-  <p>Administración de información empresarial.</p>
- </div>
+async function checkSession() {
 
- <div class="panel">
-  <h2>Nuevo registro</h2>
-  <form id="recordForm">
-   <div class="form-grid">
-    ${config.fields.map(f=>`
-     <div>
-      <label>${f[1]}</label>
-      <input name="${f[0]}" type="${f[2]}" ${f[0]==="empresa"||f[0]==="detalle"?"required":""}>
-     </div>
-    `).join("")}
-   </div>
-   <div class="actions">
-    <button class="primary" type="submit">Guardar registro</button>
-    <button class="secondary" type="reset">Limpiar</button>
-   </div>
-   <div id="formMessage"></div>
-  </form>
- </div>
+    const { data, error } = await supabaseClient.auth.getSession();
 
- <div class="panel">
-  <h2>Registros existentes</h2>
-  <div id="records" class="notice">Cargando información...</div>
- </div>`;
+    if (!error && data.session) {
 
- document.getElementById("recordForm").addEventListener("submit",saveRecord);
- await loadRecords();
+        showApplication(data.session.user);
+
+    }
+
 }
-
-async function saveRecord(e){
- e.preventDefault();
-
- const config=modules[currentModule];
- const form=e.target;
- const values={};
-
- for(const field of config.fields){
-  const value=form.elements[field[0]].value;
-  if(value==="")continue;
-
-  values[field[0]]=field[2]==="number"?Number(value):
-   field[2]==="month"?value+"-01":value;
- }
-
- const message=document.getElementById("formMessage");
-
- const {error}=await db.from(config.table).insert(values);
-
- if(error){
-  message.className="error";
-  message.textContent="No se pudo guardar: "+error.message;
-  return;
- }
-
- message.className="success";
- message.textContent="Registro guardado correctamente.";
- form.reset();
- await loadRecords();
-}
-
-async function loadRecords(){
- const config=modules[currentModule];
- const box=document.getElementById("records");
-
- const {data,error}=await db.from(config.table)
-  .select("*").order("created_at",{ascending:false}).limit(100);
-
- if(error){
-  box.textContent="Error al consultar: "+error.message;
-  return;
- }
-
- if(!data.length){
-  box.textContent="Todavía no hay registros.";
-  return;
- }
-
- let html="<div class='table-wrap'><table><thead><tr>";
-
- html+="<th>Registro</th>";
- config.fields.forEach(f=>html+="<th>"+f[1]+"</th>");
- html+="</tr></thead><tbody>";
-
- data.forEach(row=>{
-  html+="<tr><td>"+escapeHTML(row.id.substring(0,8))+"</td>";
-  config.fields.forEach(f=>{
-   html+="<td>"+escapeHTML(row[f[0]]??"")+"</td>";
-  });
-  html+="</tr>";
- });
-
- html+="</tbody></table></div>";
- box.innerHTML=html;
-}
-
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,function(c){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
- });
-}
-
-// =======================================
-// DOCUMENTOS Y CONFIGURACION
-// =======================================
-
-function renderInformation(name){
- const content=document.getElementById("content");
-
- if(name==="Documentos"){
-  content.innerHTML=`
-   <div class="welcome"><h1>Documentos</h1>
-   <p>Repositorio de documentos empresariales.</p></div>
-   <div class="panel">
-    <h2>Almacenamiento documental</h2>
-    <div class="notice">El módulo está preparado para incorporar los documentos PDF de SIPSA. Primero debemos configurar el almacenamiento privado de Supabase Storage.</div>
-   </div>`;
- }else{
-  content.innerHTML=`
-   <div class="welcome"><h1>Configuración</h1>
-   <p>Información general del sistema.</p></div>
-   <div class="panel">
-    <h2>Configuración de SIPSA</h2>
-    <div class="notice">
-     Sistema Empresarial SIPSA.<br>
-     Acceso mediante autenticación de Supabase.<br>
-     Base de datos empresarial conectada mediante políticas de seguridad.
-    </div>
-   </div>`;
- }
-}
-
-// =======================================
-// INICIO
-// =======================================
 
 checkSession();
+
+
+// ======================================
+// CAMBIAR DE MÓDULO
+// ======================================
+
+function showHome(button) {
+
+    document.getElementById("homeView").style.display = "block";
+
+    document.getElementById("sectionView").style.display = "none";
+
+    setActive(button);
+
+    closeMenu();
+
+}
+
+
+function showSection(name, button) {
+
+    document.getElementById("homeView").style.display = "none";
+
+    document.getElementById("sectionView").style.display = "block";
+
+    document.getElementById("sectionTitle").textContent = name;
+
+    document.getElementById("sectionDescription").textContent =
+        "Módulo de " + name + ". La conexión y las operaciones de datos se incorporarán en la siguiente etapa.";
+
+    setActive(button);
+
+    closeMenu();
+
+}
+
+
+function openCard(name) {
+
+    const buttons = document.querySelectorAll(".menu button");
+
+    buttons.forEach(button => {
+
+        if (button.textContent.trim().includes(name)) {
+
+            showSection(name, button);
+
+        }
+
+    });
+
+}
+
+
+// ======================================
+// MENÚ ACTIVO
+// ======================================
+
+function setActive(button) {
+
+    document.querySelectorAll(".menu button").forEach(item => {
+
+        item.classList.remove("active");
+
+    });
+
+    if (button) {
+
+        button.classList.add("active");
+
+    }
+
+}
+
+
+// ======================================
+// MENÚ PARA TELÉFONOS
+// ======================================
+
+function toggleMenu() {
+
+    document.getElementById("sidebar").classList.toggle("open");
+
+}
+
+function closeMenu() {
+
+    document.getElementById("sidebar").classList.remove("open");
+
+}
+
+
+// ======================================
+// CERRAR SESIÓN
+// ======================================
+
+async function logout() {
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+
+        alert("No se pudo cerrar la sesión.");
+
+        return;
+
+    }
+
+    document.getElementById("app").style.display = "none";
+
+    document.getElementById("loginScreen").style.display = "flex";
+
+    document.getElementById("password").value = "";
+
+    document.getElementById("loginMessage").textContent = "";
+
+}
+
+
+// ======================================
+// CONTROL DE CAMBIOS DE SESIÓN
+// ======================================
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+
+    if (event === "SIGNED_OUT") {
+
+        document.getElementById("app").style.display = "none";
+
+        document.getElementById("loginScreen").style.display = "flex";
+
+    }
+
+});
+
 </script>
 
 </body>
