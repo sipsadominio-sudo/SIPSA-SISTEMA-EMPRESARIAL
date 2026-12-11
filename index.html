@@ -7,786 +7,481 @@
 <title>SIPSA | Sistema Empresarial</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',sans-serif;background:#f1f4f8;color:#172235;min-height:100vh}
+button,input,textarea{font-family:inherit}
+.login-screen{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;background:linear-gradient(135deg,#101827,#1b3555)}
+.login-box{background:white;width:100%;max-width:420px;padding:40px 30px;border-radius:16px;box-shadow:0 15px 50px #0004}
+.logo{text-align:center;margin-bottom:30px}
+.logo h1{font-size:36px;font-weight:800;color:#173b63;letter-spacing:3px}
+.logo p{color:#718096;font-size:12px;margin-top:8px}
+.login-box h2{font-size:21px;margin-bottom:25px;text-align:center}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
+.field input,.field textarea{width:100%;padding:14px;border:1px solid #d8e0ea;border-radius:8px;font-size:14px;outline:none}
+.field input:focus,.field textarea:focus{border-color:#2865a0}
+.primary-btn{width:100%;border:none;background:#173b63;color:white;padding:15px;border-radius:8px;font-weight:700;cursor:pointer;transition:.2s}
+.primary-btn:hover{background:#245786}
+.primary-btn:disabled{opacity:.6;cursor:wait}
+.secondary-link{display:block;text-align:center;margin-top:18px;font-size:12px;color:#2865a0;cursor:pointer;text-decoration:underline}
+.message{margin-top:15px;text-align:center;font-size:12px;line-height:1.6;color:#c0392b;overflow-wrap:anywhere}
+.message.success{color:#21804a}
+.hidden{display:none!important}
+#app{display:none}
+.sidebar{position:fixed;left:0;top:0;width:250px;height:100vh;background:#101827;color:white;padding:25px 16px;overflow-y:auto;z-index:10}
+.sidebar-logo{text-align:center;padding:10px 0 30px;border-bottom:1px solid #344155}
+.sidebar-logo h2{font-size:28px;letter-spacing:3px}
+.sidebar-logo p{color:#aebbd0;font-size:10px;margin-top:7px}
+.menu-title{font-size:10px;color:#8293a9;margin:25px 10px 12px;font-weight:700}
+.menu button{width:100%;padding:13px 12px;margin-bottom:5px;background:transparent;border:none;color:#d6deea;text-align:left;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600}
+.menu button:hover,.menu button.active{background:#23466e;color:white}
+.main{margin-left:250px;min-height:100vh}
+.topbar{background:white;padding:20px 30px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e4e9f0}
+.topbar h2{font-size:19px}
+.user-info{font-size:11px;color:#64748b;overflow-wrap:anywhere;text-align:right}
+.content{padding:30px}
+.welcome{margin-bottom:28px}
+.welcome h1{font-size:25px;margin-bottom:8px}
+.welcome p{color:#7b8798;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.module-card{background:white;padding:23px;border-radius:12px;border:1px solid #e5eaf1;cursor:pointer;transition:.2s;min-height:135px}
+.module-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px #17223512;border-color:#9ab6d5}
+.module-icon{font-size:25px;margin-bottom:15px}
+.module-card h3{font-size:14px;margin-bottom:7px}
+.module-card p{font-size:11px;color:#8490a0;line-height:1.5}
+.section-view{display:none;background:white;border-radius:12px;padding:25px;min-height:250px}
+.section-view h2{font-size:20px;margin-bottom:12px}
+.section-view p{color:#758195;font-size:12px;line-height:1.7}
+.logout-btn{background:#9d3434!important;margin-top:25px}
+.footer{margin-top:35px;text-align:center;color:#a0a9b6;font-size:10px}
+.mobile-menu{display:none;border:none;background:#173b63;color:white;padding:9px 13px;border-radius:6px;cursor:pointer}
 
-body {
-    font-family: 'Montserrat', sans-serif;
-    background: #f1f4f8;
-    color: #172235;
-    min-height: 100vh;
-}
-
-button, input {
-    font-family: inherit;
-}
-
-.login-screen {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    background: linear-gradient(135deg, #101827, #1b3555);
-}
-
-.login-box {
-    background: white;
-    width: 100%;
-    max-width: 420px;
-    padding: 40px 30px;
-    border-radius: 16px;
-    box-shadow: 0 15px 50px #0004;
-}
-
-.logo {
-    text-align: center;
-    margin-bottom: 30px;
-}
-
-.logo h1 {
-    font-size: 36px;
-    font-weight: 800;
-    color: #173b63;
-    letter-spacing: 3px;
-}
-
-.logo p {
-    color: #718096;
-    font-size: 12px;
-    margin-top: 8px;
-}
-
-.login-box h2 {
-    font-size: 21px;
-    margin-bottom: 25px;
-    text-align: center;
-}
-
-.field {
-    margin-bottom: 18px;
-}
-
-.field label {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    margin-bottom: 8px;
-}
-
-.field input {
-    width: 100%;
-    padding: 14px;
-    border: 1px solid #d8e0ea;
-    border-radius: 8px;
-    font-size: 14px;
-    outline: none;
-}
-
-.field input:focus {
-    border-color: #2865a0;
-}
-
-.primary-btn {
-    width: 100%;
-    border: none;
-    background: #173b63;
-    color: white;
-    padding: 15px;
-    border-radius: 8px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.primary-btn:hover {
-    background: #245786;
-}
-
-.primary-btn:disabled {
-    opacity: .6;
-    cursor: wait;
-}
-
-.secondary-link {
-    display: block;
-    text-align: center;
-    margin-top: 18px;
-    font-size: 12px;
-    color: #2865a0;
-    cursor: pointer;
-    text-decoration: underline;
-}
-
-.message {
-    margin-top: 15px;
-    text-align: center;
-    font-size: 12px;
-    line-height: 1.6;
-    color: #c0392b;
-    overflow-wrap: anywhere;
-}
-
-.message.success {
-    color: #21804a;
-}
-
-.hidden {
-    display: none !important;
-}
-
-#app {
-    display: none;
-}
-
-.sidebar {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 250px;
-    height: 100vh;
-    background: #101827;
-    color: white;
-    padding: 25px 16px;
-    overflow-y: auto;
-    z-index: 10;
-}
-
-.sidebar-logo {
-    text-align: center;
-    padding: 10px 0 30px;
-    border-bottom: 1px solid #344155;
-}
-
-.sidebar-logo h2 {
-    font-size: 28px;
-    letter-spacing: 3px;
-}
-
-.sidebar-logo p {
-    color: #aebbd0;
-    font-size: 10px;
-    margin-top: 7px;
-}
-
-.menu-title {
-    font-size: 10px;
-    color: #8293a9;
-    margin: 25px 10px 12px;
-    font-weight: 700;
-}
-
-.menu button {
-    width: 100%;
-    padding: 13px 12px;
-    margin-bottom: 5px;
-    background: transparent;
-    border: none;
-    color: #d6deea;
-    text-align: left;
-    border-radius: 7px;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.menu button:hover,
-.menu button.active {
-    background: #23466e;
-    color: white;
-}
-
-.main {
-    margin-left: 250px;
-    min-height: 100vh;
-}
-
-.topbar {
-    background: white;
-    padding: 20px 30px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #e4e9f0;
-}
-
-.topbar h2 {
-    font-size: 19px;
-}
-
-.user-info {
-    font-size: 11px;
-    color: #64748b;
-    overflow-wrap: anywhere;
-}
-
-.content {
-    padding: 30px;
-}
-
-.welcome {
-    margin-bottom: 28px;
-}
-
-.welcome h1 {
-    font-size: 25px;
-    margin-bottom: 8px;
-}
-
-.welcome p {
-    color: #7b8798;
-    font-size: 12px;
-}
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-}
-
-.module-card {
-    background: white;
-    padding: 23px;
-    border-radius: 12px;
-    border: 1px solid #e5eaf1;
-    cursor: pointer;
-    transition: .2s;
-    min-height: 135px;
-}
-
-.module-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 22px #17223512;
-    border-color: #9ab6d5;
-}
-
-.module-icon {
-    font-size: 25px;
-    margin-bottom: 15px;
-}
-
-.module-card h3 {
-    font-size: 14px;
-    margin-bottom: 7px;
-}
-
-.module-card p {
-    font-size: 11px;
-    color: #8490a0;
-    line-height: 1.5;
-}
-
-.section-view {
-    display: none;
-    background: white;
-    border-radius: 12px;
-    padding: 25px;
-    min-height: 250px;
-}
-
-.section-view h2 {
-    font-size: 20px;
-    margin-bottom: 12px;
-}
-
-.section-view p {
-    color: #758195;
-    font-size: 12px;
-    line-height: 1.7;
-}
-
-.logout-btn {
-    background: #9d3434 !important;
-    margin-top: 25px;
-}
-
-.footer {
-    margin-top: 35px;
-    text-align: center;
-    color: #a0a9b6;
-    font-size: 10px;
-}
-
-.mobile-menu {
-    display: none;
-    border: none;
-    background: #173b63;
-    color: white;
-    padding: 9px 13px;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-@media(max-width:950px) {
-    .cards {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media(max-width:650px) {
-    .sidebar {
-        display: none;
-        z-index: 10;
-        width: 260px;
-    }
-
-    .sidebar.open {
-        display: block;
-    }
-
-    .main {
-        margin-left: 0;
-    }
-
-    .topbar {
-        padding: 16px;
-        gap: 12px;
-    }
-
-    .topbar h2 {
-        font-size: 15px;
-    }
-
-    .mobile-menu {
-        display: block;
-        flex-shrink: 0;
-    }
-
-    .content {
-        padding: 20px 15px;
-    }
-
-    .cards {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-
-    .welcome h1 {
-        font-size: 21px;
-    }
-
-    .section-view {
-        padding: 20px;
-    }
+/* DOCUMENTOS */
+.documents-intro{margin-bottom:18px}
+.documents-intro p{font-size:12px;color:#718096;line-height:1.7}
+.documents-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.documents-toolbar input{flex:1;min-width:180px;padding:12px;border:1px solid #d8e0ea;border-radius:8px;font-size:13px}
+.doc-btn{border:0;border-radius:7px;padding:11px 14px;font-size:11px;font-weight:700;cursor:pointer;background:#173b63;color:white}
+.doc-btn:hover{background:#245786}
+.doc-btn:disabled{opacity:.55;cursor:wait}
+.doc-btn.secondary{background:#e8eef5;color:#173b63}
+.doc-btn.danger{background:#9d3434;color:white}
+.doc-btn.small{padding:8px 10px;font-size:10px}
+.document-form{background:#f6f8fb;border:1px solid #e3e9f0;border-radius:10px;padding:18px;margin:18px 0}
+.document-form h3{font-size:14px;margin-bottom:15px;color:#173b63}
+.document-form .field input{background:white}
+.document-form .field input[type=file]{font-size:11px;padding:10px}
+.document-form .field textarea{width:100%;min-height:75px;resize:vertical;padding:12px;border:1px solid #d8e0ea;border-radius:8px;font-family:inherit;font-size:12px}
+.document-form .form-actions{display:flex;gap:8px;flex-wrap:wrap}
+.document-list{display:grid;gap:12px;margin-top:18px}
+.document-item{border:1px solid #e3e9f0;border-radius:10px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.document-info{min-width:0;flex:1}
+.document-info h3{font-size:13px;margin-bottom:6px;overflow-wrap:anywhere}
+.document-info p{font-size:11px;color:#718096;line-height:1.6;overflow-wrap:anywhere}
+.document-date{font-size:10px;color:#9aa5b4;margin-top:6px}
+.document-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.documents-status{font-size:12px;line-height:1.7;margin:12px 0;color:#64748b;overflow-wrap:anywhere}
+.documents-status.error{color:#b83232}
+.documents-status.success{color:#21804a}
+.empty-documents{padding:25px;text-align:center;color:#8490a0;font-size:12px;background:#f7f9fc;border-radius:9px}
+.admin-label{font-size:10px;color:#21804a;font-weight:700;margin-bottom:12px}
+.documents-count{font-size:11px;color:#8490a0;margin:12px 0}
+@media(max-width:950px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+.sidebar{display:none;z-index:10;width:260px}
+.sidebar.open{display:block}
+.main{margin-left:0}
+.topbar{padding:16px;gap:12px}
+.topbar h2{font-size:15px}
+.mobile-menu{display:block;flex-shrink:0}
+.content{padding:20px 15px}
+.cards{grid-template-columns:1fr;gap:12px}
+.welcome h1{font-size:21px}
+.section-view{padding:20px}
+.document-item{align-items:flex-start;flex-direction:column}
+.document-actions{justify-content:flex-start;width:100%}
+.document-actions button{flex:1}
 }
 </style>
 </head>
 
 <body>
 
-<!-- ================================== -->
-<!-- ACCESO AL SISTEMA SIPSA -->
-<!-- ================================== -->
+<!-- ACCESO SIPSA -->
 
 <div class="login-screen" id="loginScreen">
+<div class="login-box">
 
-    <div class="login-box">
+<div class="logo">
+<h1>SIPSA</h1>
+<p>SISTEMA EMPRESARIAL</p>
+</div>
 
-        <div class="logo">
-            <h1>SIPSA</h1>
-            <p>SISTEMA EMPRESARIAL</p>
-        </div>
+<!-- INICIO DE SESIÓN -->
 
-        <!-- INICIO DE SESION -->
+<div id="loginPanel">
+<h2>Ingreso al sistema</h2>
 
-        <div id="loginPanel">
+<form id="loginForm">
 
-            <h2>Ingreso al sistema</h2>
+<div class="field">
+<label for="email">Correo electrónico o usuario</label>
+<input
+type="text"
+id="email"
+placeholder="Correo o usuario1 / usuario2"
+autocomplete="username"
+required
+>
+</div>
 
-            <form id="loginForm">
+<div class="field">
+<label for="password">Contraseña</label>
+<input
+type="password"
+id="password"
+placeholder="Ingrese su contraseña"
+autocomplete="current-password"
+required
+>
+</div>
 
-                <div class="field">
-                    <label for="email">Correo electrónico</label>
+<button class="primary-btn" type="submit">
+INGRESAR AL SISTEMA
+</button>
 
-                    <input
-                        type="email"
-                        id="email"
-                        placeholder="Ingrese su correo"
-                        autocomplete="username"
-                        required
-                    >
-                </div>
+<div class="message" id="loginMessage" role="status"></div>
 
-                <div class="field">
-                    <label for="password">Contraseña</label>
+</form>
 
-                    <input
-                        type="password"
-                        id="password"
-                        placeholder="Ingrese su contraseña"
-                        autocomplete="current-password"
-                        required
-                    >
-                </div>
+<span class="secondary-link" id="forgotLink">
+¿Olvidó su contraseña?
+</span>
+</div>
 
-                <button class="primary-btn" type="submit">
-                    INGRESAR AL SISTEMA
-                </button>
+<!-- RECUPERACIÓN -->
 
-                <div class="message" id="loginMessage" role="status"></div>
+<div id="forgotPanel" class="hidden">
 
-            </form>
+<h2>Recuperar contraseña</h2>
 
-            <span class="secondary-link" id="forgotLink">
-                ¿Olvidó su contraseña?
-            </span>
+<p style="font-size:12px;color:#718096;text-align:center;margin-bottom:22px;line-height:1.6;">
+Ingrese el correo electrónico registrado en SIPSA. Recibirá un enlace para crear una nueva contraseña.
+</p>
 
-        </div>
+<form id="forgotForm">
 
-        <!-- RECUPERACION DE CONTRASEÑA -->
+<div class="field">
+<label for="recoveryEmail">Correo electrónico</label>
+<input
+type="email"
+id="recoveryEmail"
+placeholder="Ingrese su correo"
+autocomplete="email"
+required
+>
+</div>
 
-        <div id="forgotPanel" class="hidden">
+<button class="primary-btn" type="submit">
+ENVIAR ENLACE DE RECUPERACIÓN
+</button>
 
-            <h2>Recuperar contraseña</h2>
+<div class="message" id="forgotMessage" role="status"></div>
 
-            <p style="font-size:12px;color:#718096;text-align:center;margin-bottom:22px;line-height:1.6;">
-                Ingrese el correo electrónico registrado en SIPSA. Recibirá un enlace para crear una nueva contraseña.
-            </p>
+</form>
 
-            <form id="forgotForm">
-
-                <div class="field">
-
-                    <label for="recoveryEmail">
-                        Correo electrónico
-                    </label>
-
-                    <input
-                        type="email"
-                        id="recoveryEmail"
-                        placeholder="Ingrese su correo"
-                        autocomplete="email"
-                        required
-                    >
-
-                </div>
-
-                <button class="primary-btn" type="submit">
-                    ENVIAR ENLACE DE RECUPERACIÓN
-                </button>
-
-                <div class="message" id="forgotMessage" role="status"></div>
-
-            </form>
-
-            <span class="secondary-link" id="backLogin">
-                Volver al inicio de sesión
-            </span>
-
-        </div>
-
-        <!-- CREAR NUEVA CONTRASEÑA -->
-
-        <div id="passwordPanel" class="hidden">
-
-            <h2>Nueva contraseña</h2>
-
-            <p style="font-size:12px;color:#718096;text-align:center;margin-bottom:22px;line-height:1.6;">
-                El enlace ha sido validado. Ahora puede establecer su nueva contraseña.
-            </p>
-
-            <form id="passwordForm">
-
-                <div class="field">
-
-                    <label for="newPassword">
-                        Nueva contraseña
-                    </label>
-
-                    <input
-                        type="password"
-                        id="newPassword"
-                        placeholder="Nueva contraseña"
-                        minlength="6"
-                        autocomplete="new-password"
-                        required
-                    >
-
-                </div>
-
-                <div class="field">
-
-                    <label for="confirmPassword">
-                        Confirmar contraseña
-                    </label>
-
-                    <input
-                        type="password"
-                        id="confirmPassword"
-                        placeholder="Repita la contraseña"
-                        minlength="6"
-                        autocomplete="new-password"
-                        required
-                    >
-
-                </div>
-
-                <button class="primary-btn" type="submit">
-                    GUARDAR NUEVA CONTRASEÑA
-                </button>
-
-                <div class="message" id="passwordMessage" role="status"></div>
-
-            </form>
-
-        </div>
-
-    </div>
+<span class="secondary-link" id="backLogin">
+Volver al inicio de sesión
+</span>
 
 </div>
 
+<!-- NUEVA CONTRASEÑA -->
 
-<!-- ================================== -->
+<div id="passwordPanel" class="hidden">
+
+<h2>Nueva contraseña</h2>
+
+<p style="font-size:12px;color:#718096;text-align:center;margin-bottom:22px;line-height:1.6;">
+El enlace ha sido validado. Ahora puede establecer su nueva contraseña.
+</p>
+
+<form id="passwordForm">
+
+<div class="field">
+<label for="newPassword">Nueva contraseña</label>
+<input
+type="password"
+id="newPassword"
+placeholder="Nueva contraseña"
+minlength="6"
+autocomplete="new-password"
+required
+>
+</div>
+
+<div class="field">
+<label for="confirmPassword">Confirmar contraseña</label>
+<input
+type="password"
+id="confirmPassword"
+placeholder="Repita la contraseña"
+minlength="6"
+autocomplete="new-password"
+required
+>
+</div>
+
+<button class="primary-btn" type="submit">
+GUARDAR NUEVA CONTRASEÑA
+</button>
+
+<div class="message" id="passwordMessage" role="status"></div>
+
+</form>
+</div>
+
+</div>
+</div>
+
+
 <!-- SISTEMA EMPRESARIAL -->
-<!-- ================================== -->
 
 <div id="app">
 
-    <aside class="sidebar" id="sidebar">
+<aside class="sidebar" id="sidebar">
+
+<div class="sidebar-logo">
+<h2>SIPSA</h2>
+<p>SISTEMA EMPRESARIAL</p>
+</div>
+
+<div class="menu-title">MENÚ PRINCIPAL</div>
+
+<nav class="menu">
+
+<button class="active" onclick="showHome(this)">🏠 Inicio</button>
+<button onclick="showSection('Facturas',this)">📄 Facturas</button>
+<button onclick="showSection('Ingresos',this)">💰 Ingresos</button>
+<button onclick="showSection('Egresos',this)">💸 Egresos</button>
+<button onclick="showSection('Cheques',this)">🧾 Cheques</button>
+<button onclick="showSection('Procesos del día',this)">📋 Procesos del día</button>
+<button onclick="showSection('Clientes',this)">👥 Clientes</button>
+<button onclick="showSection('Documentos',this)">📁 Documentos</button>
+<button onclick="showSection('Saldo actual en cuentas',this)">🏦 Saldo actual en cuentas</button>
+<button onclick="showSection('Configuración',this)">⚙️ Configuración</button>
 
-        <div class="sidebar-logo">
+<button class="logout-btn" onclick="logout()">↪ Cerrar sesión</button>
 
-            <h2>SIPSA</h2>
+</nav>
+</aside>
 
-            <p>SISTEMA EMPRESARIAL</p>
+<main class="main">
 
-        </div>
+<header class="topbar">
 
-        <div class="menu-title">
-            MENÚ PRINCIPAL
-        </div>
+<div style="display:flex;align-items:center;gap:12px;">
+<button class="mobile-menu" onclick="toggleMenu()">☰</button>
+<h2>Sistema Empresarial SIPSA</h2>
+</div>
 
-        <nav class="menu">
+<div class="user-info" id="userInfo">Usuario conectado</div>
 
-            <button class="active" onclick="showHome(this)">
-                🏠 Inicio
-            </button>
+</header>
 
-            <button onclick="showSection('Facturas',this)">
-                📄 Facturas
-            </button>
+<div class="content">
 
-            <button onclick="showSection('Ingresos',this)">
-                💰 Ingresos
-            </button>
+<section id="homeView">
 
-            <button onclick="showSection('Egresos',this)">
-                💸 Egresos
-            </button>
+<div class="welcome">
+<h1>Bienvenido a SIPSA</h1>
+<p>Panel de control del sistema empresarial.</p>
+</div>
 
-            <button onclick="showSection('Cheques',this)">
-                🧾 Cheques
-            </button>
+<div class="cards">
 
-            <button onclick="showSection('Procesos del día',this)">
-                📋 Procesos del día
-            </button>
+<div class="module-card" onclick="openCard('Facturas')">
+<div class="module-icon">📄</div>
+<h3>Facturas</h3>
+<p>Control y consulta de facturación.</p>
+</div>
 
-            <button onclick="showSection('Clientes',this)">
-                👥 Clientes
-            </button>
+<div class="module-card" onclick="openCard('Ingresos')">
+<div class="module-icon">💰</div>
+<h3>Ingresos</h3>
+<p>Control de ingresos y pagos previstos.</p>
+</div>
 
-            <button onclick="showSection('Documentos',this)">
-                📁 Documentos
-            </button>
-
-            <button onclick="showSection('Saldo actual en cuentas',this)">
-                🏦 Saldo actual en cuentas
-            </button>
-
-            <button onclick="showSection('Configuración',this)">
-                ⚙️ Configuración
-            </button>
-
-            <button class="logout-btn" onclick="logout()">
-                ↪ Cerrar sesión
-            </button>
-
-        </nav>
-
-    </aside>
-
-
-    <main class="main">
-
-        <header class="topbar">
-
-            <div style="display:flex;align-items:center;gap:12px;">
-
-                <button class="mobile-menu" onclick="toggleMenu()">
-                    ☰
-                </button>
-
-                <h2>Sistema Empresarial SIPSA</h2>
-
-            </div>
-
-            <div class="user-info" id="userInfo">
-                Usuario conectado
-            </div>
-
-        </header>
-
-
-        <div class="content">
-
-            <!-- PANEL PRINCIPAL -->
-
-            <section id="homeView">
-
-                <div class="welcome">
-
-                    <h1>Bienvenido a SIPSA</h1>
-
-                    <p>
-                        Panel de control del sistema empresarial.
-                    </p>
-
-                </div>
-
-
-                <div class="cards">
-
-                    <div class="module-card" onclick="openCard('Facturas')">
-
-                        <div class="module-icon">📄</div>
-
-                        <h3>Facturas</h3>
-
-                        <p>Control y consulta de facturación.</p>
-
-                    </div>
-
-
-                    <div class="module-card" onclick="openCard('Ingresos')">
-
-                        <div class="module-icon">💰</div>
-
-                        <h3>Ingresos</h3>
-
-                        <p>Control de ingresos y pagos previstos.</p>
-
-                    </div>
-
-
-                    <div class="module-card" onclick="openCard('Egresos')">
-
-                        <div class="module-icon">💸</div>
-
-                        <h3>Egresos</h3>
-
-                        <p>Control de gastos y salarios.</p>
-
-                    </div>
-
-
-                    <div class="module-card" onclick="openCard('Cheques')">
-
-                        <div class="module-icon">🧾</div>
-
-                        <h3>Cheques</h3>
-
-                        <p>Registro y consulta de cheques emitidos.</p>
-
-                    </div>
-
-
-                    <div class="module-card" onclick="openCard('Procesos del día')">
-
-                        <div class="module-icon">📋</div>
-
-                        <h3>Procesos del día</h3>
-
-                        <p>Control de servicios y procesos.</p>
-
-                    </div>
-
-
-                    <div class="module-card" onclick="openCard('Clientes')">
-
-                        <div class="module-icon">👥</div>
-
-                        <h3>Clientes</h3>
-
-                        <p>Directorio de empresas y contactos.</p>
-
-                    </div>
-
-
-                    <div class="module-card" onclick="openCard('Documentos')">
-
-                        <div class="module-icon">📁</div>
-
-                        <h3>Documentos</h3>
-
-                        <p>Documentación institucional.</p>
-
-                    </div>
-
-
-                    <div class="module-card" onclick="openCard('Saldo actual en cuentas')">
-
-                        <div class="module-icon">🏦</div>
-
-                        <h3>Saldo actual en cuentas</h3>
-
-                        <p>Consulta de saldos disponibles.</p>
-
-                    </div>
-
-
-                    <div class="module-card" onclick="openCard('Configuración')">
-
-                        <div class="module-icon">⚙️</div>
-
-                        <h3>Configuración</h3>
-
-                        <p>Configuración general del sistema.</p>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- CONTENIDO DE LOS MODULOS -->
-
-            <section class="section-view" id="sectionView">
-
-                <h2 id="sectionTitle"></h2>
-
-                <p id="sectionDescription"></p>
-
-            </section>
-
-
-            <div class="footer">
-                SIPSA | Sistema Empresarial
-            </div>
-
-        </div>
-
-    </main>
+<div class="module-card" onclick="openCard('Egresos')">
+<div class="module-icon">💸</div>
+<h3>Egresos</h3>
+<p>Control de gastos y salarios.</p>
+</div>
+
+<div class="module-card" onclick="openCard('Cheques')">
+<div class="module-icon">🧾</div>
+<h3>Cheques</h3>
+<p>Registro y consulta de cheques emitidos.</p>
+</div>
+
+<div class="module-card" onclick="openCard('Procesos del día')">
+<div class="module-icon">📋</div>
+<h3>Procesos del día</h3>
+<p>Control de servicios y procesos.</p>
+</div>
+
+<div class="module-card" onclick="openCard('Clientes')">
+<div class="module-icon">👥</div>
+<h3>Clientes</h3>
+<p>Directorio de empresas y contactos.</p>
+</div>
+
+<div class="module-card" onclick="openCard('Documentos')">
+<div class="module-icon">📁</div>
+<h3>Documentos</h3>
+<p>Documentación institucional.</p>
+</div>
+
+<div class="module-card" onclick="openCard('Saldo actual en cuentas')">
+<div class="module-icon">🏦</div>
+<h3>Saldo actual en cuentas</h3>
+<p>Consulta de saldos disponibles.</p>
+</div>
+
+<div class="module-card" onclick="openCard('Configuración')">
+<div class="module-icon">⚙️</div>
+<h3>Configuración</h3>
+<p>Configuración general del sistema.</p>
+</div>
+
+</div>
+</section>
+
+<!-- VISTA DE MÓDULOS -->
+
+<section class="section-view" id="sectionView">
+
+<h2 id="sectionTitle"></h2>
+
+<p id="sectionDescription"></p>
+
+<!-- CONTENIDO DE DOCUMENTOS -->
+
+<div id="documentsModule" class="hidden">
+
+<div class="documents-intro">
+<p>
+En este módulo se almacenan los documentos institucionales de SIPSA.
+Los archivos se guardan en un espacio privado y solamente los usuarios autorizados pueden consultarlos.
+</p>
+</div>
+
+<div id="adminDocumentArea" class="hidden">
+
+<div class="admin-label">ADMINISTRACIÓN DE DOCUMENTOS</div>
+
+<button class="doc-btn" id="newDocumentButton" type="button" onclick="showDocumentForm()">
++ AGREGAR DOCUMENTO
+</button>
+
+<div id="documentForm" class="document-form hidden">
+
+<h3 id="documentFormTitle">Agregar documento PDF</h3>
+
+<form id="saveDocumentForm">
+
+<div class="field">
+<label for="documentName">Nombre del documento *</label>
+<input
+type="text"
+id="documentName"
+maxlength="150"
+placeholder="Ejemplo: Patente de comercio"
+required
+>
+</div>
+
+<div class="field">
+<label for="documentDescription">Descripción (opcional)</label>
+<textarea
+id="documentDescription"
+maxlength="1000"
+placeholder="Descripción del documento"
+></textarea>
+</div>
+
+<div class="field">
+<label for="documentFile">Archivo PDF</label>
+<input
+type="file"
+id="documentFile"
+accept="application/pdf,.pdf"
+>
+<p id="fileHelp" style="font-size:10px;color:#8490a0;margin-top:7px;">
+Seleccione un archivo PDF de máximo 5 MB.
+</p>
+</div>
+
+<div class="form-actions">
+
+<button class="doc-btn" type="submit" id="saveDocumentButton">
+GUARDAR DOCUMENTO
+</button>
+
+<button class="doc-btn secondary" type="button" onclick="cancelDocumentForm()">
+CANCELAR
+</button>
 
 </div>
 
+</form>
+</div>
 
-<!-- ================================== -->
-<!-- JAVASCRIPT Y CONEXION SUPABASE -->
-<!-- ================================== -->
+</div>
+
+<div class="documents-toolbar">
+
+<input
+type="search"
+id="documentSearch"
+placeholder="Buscar documentos..."
+oninput="filterDocuments()"
+>
+
+<button class="doc-btn secondary" type="button" onclick="loadDocuments()">
+ACTUALIZAR LISTA
+</button>
+
+</div>
+
+<div id="documentsStatus" class="documents-status" role="status"></div>
+
+<div id="documentsCount" class="documents-count"></div>
+
+<div id="documentsList" class="document-list">
+<div class="empty-documents">Cargando documentos...</div>
+</div>
+
+</div>
+
+</section>
+
+<div class="footer">
+SIPSA | Sistema Empresarial
+</div>
+
+</div>
+</main>
+</div>
+
 
 <script>
 
 // ======================================
-// 1. CONFIGURACION DE SUPABASE
+// 1. CONFIGURACIÓN SUPABASE
 // ======================================
 
 const SUPABASE_URL =
@@ -798,10 +493,14 @@ const SUPABASE_KEY =
 const SITE_URL =
 "https://sipsapoligrafia.com/SIPSA-SISTEMA-EMPRESARIAL/";
 
+const DOCUMENTS_TABLE = "documentos";
 
-// La aplicación es una web estática.
-// Se procesa manualmente el retorno del enlace
-// para controlar correctamente la recuperación.
+// IMPORTANTE:
+// El punto final forma parte del nombre del bucket.
+
+const DOCUMENTS_BUCKET = "documentos-sipsa.";
+
+const MAX_PDF_SIZE = 5 * 1024 * 1024;
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
@@ -818,56 +517,75 @@ const supabaseClient = window.supabase.createClient(
 
 
 // ======================================
-// 2. ELEMENTOS PRINCIPALES
+// 2. ESTADO GENERAL
 // ======================================
 
-const loginScreen =
-document.getElementById("loginScreen");
-
-const loginPanel =
-document.getElementById("loginPanel");
-
-const forgotPanel =
-document.getElementById("forgotPanel");
-
-const passwordPanel =
-document.getElementById("passwordPanel");
-
-const app =
-document.getElementById("app");
+const loginScreen = document.getElementById("loginScreen");
+const loginPanel = document.getElementById("loginPanel");
+const forgotPanel = document.getElementById("forgotPanel");
+const passwordPanel = document.getElementById("passwordPanel");
+const app = document.getElementById("app");
 
 let recoveryMode = false;
 let recoveryInProgress = false;
 let passwordSaving = false;
 
+let currentUser = null;
+let currentRole = null;
+
+let documentsCache = [];
+let editingDocumentId = null;
+let documentsLoading = false;
+
 
 // ======================================
-// 3. FUNCIONES PARA MOSTRAR FORMULARIOS
+// 3. USUARIOS SIMPLIFICADOS
+// ======================================
+
+// Estos nombres se traducen a los correos
+// técnicos existentes. No se crean cuentas nuevas.
+
+function resolveLoginIdentifier(identifier) {
+
+    const value = identifier.trim().toLowerCase();
+
+    const aliases = {
+
+        "usuario1": "servidor1@sipsapoligrafia.com",
+        "usuario 1": "servidor1@sipsapoligrafia.com",
+        "usuario uno": "servidor1@sipsapoligrafia.com",
+
+        "usuario2": "servidor2@sipsapoligrafia.com",
+        "usuario 2": "servidor2@sipsapoligrafia.com",
+        "usuario dos": "servidor2@sipsapoligrafia.com"
+
+    };
+
+    return aliases[value] || value;
+}
+
+
+// ======================================
+// 4. FORMULARIOS DE ACCESO
 // ======================================
 
 function showLoginPanel() {
 
     loginPanel.classList.remove("hidden");
-
     forgotPanel.classList.add("hidden");
-
     passwordPanel.classList.add("hidden");
 
     recoveryMode = false;
-
 }
 
 
 function showForgotPanel() {
 
     loginPanel.classList.add("hidden");
-
     forgotPanel.classList.remove("hidden");
-
     passwordPanel.classList.add("hidden");
 
     document.getElementById("forgotMessage").textContent = "";
-
 }
 
 
@@ -876,33 +594,22 @@ function showPasswordPanel() {
     recoveryMode = true;
 
     loginPanel.classList.add("hidden");
-
     forgotPanel.classList.add("hidden");
-
     passwordPanel.classList.remove("hidden");
 
     loginScreen.style.display = "flex";
-
     app.style.display = "none";
 
     document.getElementById("passwordMessage").textContent = "";
-
 }
 
 
-// ======================================
-// 4. MENSAJES DE ERROR
-// ======================================
-
 function showLoginError(message) {
 
-    const element =
-    document.getElementById("loginMessage");
+    const element = document.getElementById("loginMessage");
 
     element.classList.remove("success");
-
     element.textContent = message;
-
 }
 
 
@@ -911,19 +618,12 @@ function showRecoveryError(message) {
     recoveryMode = false;
 
     loginScreen.style.display = "flex";
-
     app.style.display = "none";
 
     showLoginPanel();
-
     showLoginError(message);
-
 }
 
-
-// ======================================
-// 5. LIMPIAR DIRECCION DE RECUPERACION
-// ======================================
 
 function cleanRecoveryURL() {
 
@@ -932,12 +632,11 @@ function cleanRecoveryURL() {
         document.title,
         SITE_URL
     );
-
 }
 
 
 // ======================================
-// 6. INICIAR SESION
+// 5. INICIO DE SESIÓN
 // ======================================
 
 document.getElementById("loginForm")
@@ -945,11 +644,13 @@ document.getElementById("loginForm")
 
     event.preventDefault();
 
-    const email =
+    const identifier =
     document.getElementById("email").value.trim();
 
     const password =
     document.getElementById("password").value;
+
+    const email = resolveLoginIdentifier(identifier);
 
     const message =
     document.getElementById("loginMessage");
@@ -958,7 +659,6 @@ document.getElementById("loginForm")
     this.querySelector("button[type='submit']");
 
     message.classList.remove("success");
-
     message.textContent = "Verificando acceso...";
 
     button.disabled = true;
@@ -969,7 +669,6 @@ document.getElementById("loginForm")
         await supabaseClient.auth.signInWithPassword({
 
             email: email,
-
             password: password
 
         });
@@ -977,12 +676,11 @@ document.getElementById("loginForm")
         if (error) {
 
             message.textContent =
-            "No se pudo ingresar. Verifique su correo y contraseña.";
+            "No se pudo ingresar. Verifique su usuario y contraseña.";
 
             console.error("Error de inicio de sesión:", error);
 
             return;
-
         }
 
         if (!data.user) {
@@ -991,7 +689,6 @@ document.getElementById("loginForm")
             "No se pudo verificar el usuario.";
 
             return;
-
         }
 
         showApplication(data.user);
@@ -1013,7 +710,7 @@ document.getElementById("loginForm")
 
 
 // ======================================
-// 7. MOSTRAR RECUPERACION
+// 6. RECUPERACIÓN DE CONTRASEÑA
 // ======================================
 
 document.getElementById("forgotLink")
@@ -1022,7 +719,11 @@ document.getElementById("forgotLink")
     const email =
     document.getElementById("email").value.trim();
 
-    if (email) {
+    // La recuperación continúa utilizando correo.
+    // Si el campo contiene usuario1 o usuario2,
+    // no se rellena el correo de recuperación.
+
+    if (email.includes("@")) {
 
         document.getElementById("recoveryEmail").value = email;
 
@@ -1042,7 +743,7 @@ document.getElementById("backLogin")
 
 
 // ======================================
-// 8. ENVIAR CORREO DE RECUPERACION
+// 7. ENVIAR CORREO DE RECUPERACIÓN
 // ======================================
 
 document.getElementById("forgotForm")
@@ -1060,7 +761,6 @@ document.getElementById("forgotForm")
     this.querySelector("button[type='submit']");
 
     message.classList.remove("success");
-
     message.textContent = "Enviando enlace de recuperación...";
 
     button.disabled = true;
@@ -1081,7 +781,6 @@ document.getElementById("forgotForm")
             "No se pudo enviar el enlace. " + error.message;
 
             return;
-
         }
 
         message.classList.add("success");
@@ -1106,7 +805,7 @@ document.getElementById("forgotForm")
 
 
 // ======================================
-// 9. PROCESAR ENLACE DE RECUPERACION
+// 8. PROCESAR ENLACE DE RECUPERACIÓN
 // ======================================
 
 async function processRecoveryLink() {
@@ -1123,8 +822,6 @@ async function processRecoveryLink() {
         window.location.search
     );
 
-    // Detectar errores enviados por Supabase.
-
     const urlError =
     queryParams.get("error_description") ||
     hashParams.get("error_description");
@@ -1137,7 +834,6 @@ async function processRecoveryLink() {
         );
 
         return true;
-
     }
 
     const errorCode =
@@ -1151,18 +847,15 @@ async function processRecoveryLink() {
         );
 
         return true;
-
     }
 
-    // Detectar enlace PKCE: ?code=...
+    // Enlace PKCE.
 
-    const authCode =
-    queryParams.get("code");
+    const authCode = queryParams.get("code");
 
     if (authCode) {
 
         recoveryInProgress = true;
-
         recoveryMode = true;
 
         showPasswordPanel();
@@ -1181,40 +874,30 @@ async function processRecoveryLink() {
             );
 
             return true;
-
         }
 
         cleanRecoveryURL();
-
         showPasswordPanel();
 
         recoveryInProgress = false;
 
         return true;
-
     }
 
+    // Enlace tradicional.
 
-    // Detectar enlace tradicional de recuperación:
-    // #access_token=...&refresh_token=...&type=recovery
-
-    const accessToken =
-    hashParams.get("access_token");
-
-    const refreshToken =
-    hashParams.get("refresh_token");
+    const accessToken = hashParams.get("access_token");
+    const refreshToken = hashParams.get("refresh_token");
 
     const recoveryType =
     hashParams.get("type") ||
     queryParams.get("type");
 
-    const isRecovery =
-    recoveryType === "recovery";
+    const isRecovery = recoveryType === "recovery";
 
     if (isRecovery && accessToken && refreshToken) {
 
         recoveryInProgress = true;
-
         recoveryMode = true;
 
         showPasswordPanel();
@@ -1223,7 +906,6 @@ async function processRecoveryLink() {
         await supabaseClient.auth.setSession({
 
             access_token: accessToken,
-
             refresh_token: refreshToken
 
         });
@@ -1239,22 +921,15 @@ async function processRecoveryLink() {
             );
 
             return true;
-
         }
 
         cleanRecoveryURL();
-
         showPasswordPanel();
 
         recoveryInProgress = false;
 
         return true;
-
     }
-
-
-    // Si la dirección indica recuperación,
-    // pero no contiene los datos necesarios.
 
     if (isRecovery) {
 
@@ -1263,16 +938,14 @@ async function processRecoveryLink() {
         );
 
         return true;
-
     }
 
     return false;
-
 }
 
 
 // ======================================
-// 10. GUARDAR NUEVA CONTRASEÑA
+// 9. GUARDAR NUEVA CONTRASEÑA
 // ======================================
 
 document.getElementById("passwordForm")
@@ -1281,9 +954,7 @@ document.getElementById("passwordForm")
     event.preventDefault();
 
     if (!recoveryMode || passwordSaving) {
-
         return;
-
     }
 
     const password =
@@ -1300,18 +971,13 @@ document.getElementById("passwordForm")
 
     message.classList.remove("success");
 
-    // Validar longitud.
-
     if (password.length < 6) {
 
         message.textContent =
         "La contraseña debe tener al menos 6 caracteres.";
 
         return;
-
     }
-
-    // Validar coincidencia.
 
     if (password !== confirmation) {
 
@@ -1319,19 +985,14 @@ document.getElementById("passwordForm")
         "Las contraseñas no coinciden. Verifique nuevamente.";
 
         return;
-
     }
 
     passwordSaving = true;
-
     button.disabled = true;
 
-    message.textContent =
-    "Guardando nueva contraseña...";
+    message.textContent = "Guardando nueva contraseña...";
 
     try {
-
-        // Comprobar que exista una sesión válida.
 
         const { data: sessionData, error: sessionError } =
         await supabaseClient.auth.getSession();
@@ -1342,10 +1003,7 @@ document.getElementById("passwordForm")
             "La sesión de recuperación venció. Solicite un enlace nuevo.";
 
             return;
-
         }
-
-        // Actualizar contraseña en Supabase.
 
         const { error } =
         await supabaseClient.auth.updateUser({
@@ -1362,10 +1020,7 @@ document.getElementById("passwordForm")
             "No se pudo actualizar la contraseña: " + error.message;
 
             return;
-
         }
-
-        // Actualización correcta.
 
         message.classList.add("success");
 
@@ -1373,10 +1028,7 @@ document.getElementById("passwordForm")
         "¡Contraseña actualizada correctamente! Cerrando sesión...";
 
         document.getElementById("newPassword").value = "";
-
         document.getElementById("confirmPassword").value = "";
-
-        // Cerrar solamente la sesión de este dispositivo.
 
         const { error: logoutError } =
         await supabaseClient.auth.signOut({
@@ -1384,19 +1036,13 @@ document.getElementById("passwordForm")
         });
 
         if (logoutError) {
-
             console.error("Error cerrando sesión local:", logoutError);
-
         }
 
         recoveryMode = false;
-
         cleanRecoveryURL();
 
-        // Regresar al formulario de acceso.
-
         loginScreen.style.display = "flex";
-
         app.style.display = "none";
 
         showLoginPanel();
@@ -1419,7 +1065,6 @@ document.getElementById("passwordForm")
     } finally {
 
         passwordSaving = false;
-
         button.disabled = false;
 
     }
@@ -1428,46 +1073,48 @@ document.getElementById("passwordForm")
 
 
 // ======================================
-// 11. MOSTRAR SISTEMA PRINCIPAL
+// 10. MOSTRAR SISTEMA PRINCIPAL
 // ======================================
 
 function showApplication(user) {
 
-    loginScreen.style.display = "none";
+    currentUser = user;
 
+    // El rol se obtiene de app_metadata,
+    // no de datos modificables por el usuario.
+
+    currentRole =
+    user.app_metadata?.role || "consulta";
+
+    loginScreen.style.display = "none";
     app.style.display = "block";
 
-    document.getElementById("userInfo").textContent =
-    user.email || "Usuario conectado";
+    const roleText =
+    currentRole === "admin"
+    ? "Administrador"
+    : "Usuario de consulta";
 
-    showHome(
-        document.querySelector(".menu button")
-    );
+    document.getElementById("userInfo").textContent =
+    (user.email || "Usuario conectado") + " | " + roleText;
+
+    showHome(document.querySelector(".menu button"));
 
 }
 
 
 // ======================================
-// 12. INICIALIZAR Y VERIFICAR ACCESO
+// 11. INICIALIZACIÓN Y SESIÓN
 // ======================================
 
 async function initializeApp() {
 
     try {
 
-        // Primero se verifica si viene de un enlace
-        // de recuperación de contraseña.
-
-        const wasRecovery =
-        await processRecoveryLink();
+        const wasRecovery = await processRecoveryLink();
 
         if (wasRecovery) {
-
             return;
-
         }
-
-        // Si no es recuperación, comprobar sesión normal.
 
         const { data, error } =
         await supabaseClient.auth.getSession();
@@ -1479,7 +1126,6 @@ async function initializeApp() {
             showLoginPanel();
 
             return;
-
         }
 
         if (data.session && data.session.user) {
@@ -1487,13 +1133,9 @@ async function initializeApp() {
             showApplication(data.session.user);
 
             return;
-
         }
 
-        // Si no existe sesión, mostrar acceso.
-
         loginScreen.style.display = "flex";
-
         app.style.display = "none";
 
         showLoginPanel();
@@ -1503,7 +1145,6 @@ async function initializeApp() {
         console.error("Error inicializando SIPSA:", error);
 
         loginScreen.style.display = "flex";
-
         app.style.display = "none";
 
         showLoginPanel();
@@ -1518,7 +1159,7 @@ async function initializeApp() {
 
 
 // ======================================
-// 13. ESCUCHAR CAMBIOS DE AUTENTICACION
+// 12. CAMBIOS DE AUTENTICACIÓN
 // ======================================
 
 supabaseClient.auth.onAuthStateChange(
@@ -1529,19 +1170,18 @@ supabaseClient.auth.onAuthStateChange(
             showPasswordPanel();
 
             return;
-
         }
 
         if (event === "SIGNED_OUT") {
 
             app.style.display = "none";
-
             loginScreen.style.display = "flex";
 
+            currentUser = null;
+            currentRole = null;
+
             if (!recoveryMode) {
-
                 showLoginPanel();
-
             }
 
         }
@@ -1549,26 +1189,19 @@ supabaseClient.auth.onAuthStateChange(
     }
 );
 
-
-// Iniciar aplicación.
-
 initializeApp();
 
 
 // ======================================
-// 14. CAMBIAR ENTRE MODULOS
+// 13. CAMBIAR ENTRE MÓDULOS
 // ======================================
 
 function showHome(button) {
 
-    document.getElementById("homeView").style.display =
-    "block";
-
-    document.getElementById("sectionView").style.display =
-    "none";
+    document.getElementById("homeView").style.display = "block";
+    document.getElementById("sectionView").style.display = "none";
 
     setActive(button);
-
     closeMenu();
 
 }
@@ -1576,28 +1209,43 @@ function showHome(button) {
 
 function showSection(name, button) {
 
-    document.getElementById("homeView").style.display =
-    "none";
+    document.getElementById("homeView").style.display = "none";
+    document.getElementById("sectionView").style.display = "block";
 
-    document.getElementById("sectionView").style.display =
-    "block";
+    document.getElementById("sectionTitle").textContent = name;
 
-    document.getElementById("sectionTitle").textContent =
-    name;
+    const description =
+    document.getElementById("sectionDescription");
 
-    document.getElementById("sectionDescription").textContent =
-    "Módulo de " + name +
-    ". La conexión y las operaciones de datos se incorporarán en la siguiente etapa.";
+    const documentsModule =
+    document.getElementById("documentsModule");
+
+    if (name === "Documentos") {
+
+        description.classList.add("hidden");
+        documentsModule.classList.remove("hidden");
+
+        openDocumentsModule();
+
+    } else {
+
+        documentsModule.classList.add("hidden");
+        description.classList.remove("hidden");
+
+        description.textContent =
+        "Módulo de " + name +
+        ". La conexión y las operaciones de datos se incorporarán en la siguiente etapa.";
+
+    }
 
     setActive(button);
-
     closeMenu();
 
 }
 
 
 // ======================================
-// 15. ABRIR MODULOS DESDE TARJETAS
+// 14. ABRIR MÓDULOS DESDE TARJETAS
 // ======================================
 
 function openCard(name) {
@@ -1619,29 +1267,21 @@ function openCard(name) {
 
 
 // ======================================
-// 16. CONTROL DEL MENU ACTIVO
+// 15. MENÚ ACTIVO Y MENÚ MÓVIL
 // ======================================
 
 function setActive(button) {
 
     document.querySelectorAll(".menu button").forEach(item => {
-
         item.classList.remove("active");
-
     });
 
     if (button) {
-
         button.classList.add("active");
-
     }
 
 }
 
-
-// ======================================
-// 17. MENU PARA TELEFONOS
-// ======================================
 
 function toggleMenu() {
 
@@ -1660,7 +1300,918 @@ function closeMenu() {
 
 
 // ======================================
-// 18. CERRAR SESION
+// 16. UTILIDADES DEL MÓDULO DOCUMENTOS
+// ======================================
+
+function setDocumentsStatus(message, type = "") {
+
+    const element =
+    document.getElementById("documentsStatus");
+
+    element.textContent = message;
+
+    element.className = "documents-status";
+
+    if (type) {
+        element.classList.add(type);
+    }
+
+}
+
+
+function escapeHTML(value) {
+
+    return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+
+}
+
+
+function formatDocumentDate(value) {
+
+    if (!value) {
+        return "Fecha no disponible";
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Fecha no disponible";
+    }
+
+    return date.toLocaleDateString("es-GT", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
+
+}
+
+
+function sanitizeFileName(name) {
+
+    return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9._-]/g, "_")
+    .replace(/_+/g, "_")
+    .slice(0, 100);
+
+}
+
+
+function generateDocumentPath(file) {
+
+    const uniqueId =
+    typeof crypto !== "undefined" && crypto.randomUUID
+    ? crypto.randomUUID()
+    : Date.now() + "_" + Math.random().toString(36).slice(2);
+
+    const safeName = sanitizeFileName(file.name);
+
+    return uniqueId + "_" + safeName;
+
+}
+
+
+function validatePDF(file) {
+
+    if (!file) {
+        return "Seleccione un archivo PDF.";
+    }
+
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+        return "El archivo debe tener extensión .pdf.";
+    }
+
+    if (file.type !== "application/pdf") {
+        return "El archivo seleccionado no es reconocido como PDF.";
+    }
+
+    if (file.size > MAX_PDF_SIZE) {
+        return "El archivo supera el límite permitido de 5 MB.";
+    }
+
+    if (file.size === 0) {
+        return "El archivo está vacío.";
+    }
+
+    return null;
+
+}
+
+
+// ======================================
+// 17. ABRIR MÓDULO DOCUMENTOS
+// ======================================
+
+function openDocumentsModule() {
+
+    const adminArea =
+    document.getElementById("adminDocumentArea");
+
+    if (currentRole === "admin") {
+
+        adminArea.classList.remove("hidden");
+
+    } else {
+
+        adminArea.classList.add("hidden");
+
+    }
+
+    cancelDocumentForm();
+
+    loadDocuments();
+
+}
+
+
+// ======================================
+// 18. CARGAR DOCUMENTOS DESDE SUPABASE
+// ======================================
+
+async function loadDocuments() {
+
+    if (documentsLoading) {
+        return;
+    }
+
+    documentsLoading = true;
+
+    const list =
+    document.getElementById("documentsList");
+
+    list.innerHTML =
+    '<div class="empty-documents">Cargando documentos...</div>';
+
+    setDocumentsStatus("Consultando documentos...");
+
+    try {
+
+        const { data, error } =
+        await supabaseClient
+        .from(DOCUMENTS_TABLE)
+        .select("id,nombre,descripcion,ruta_archivo,created_at")
+        .order("created_at", { ascending: false });
+
+        if (error) {
+
+            console.error("Error cargando documentos:", error);
+
+            setDocumentsStatus(
+                "No se pudieron cargar los documentos. " + error.message,
+                "error"
+            );
+
+            list.innerHTML =
+            '<div class="empty-documents">No fue posible cargar la lista.</div>';
+
+            return;
+        }
+
+        documentsCache = data || [];
+
+        renderDocuments(documentsCache);
+
+        setDocumentsStatus(
+            documentsCache.length
+            ? "Documentos cargados correctamente."
+            : "Todavía no hay documentos registrados.",
+            "success"
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        setDocumentsStatus(
+            "Ocurrió un error al consultar los documentos.",
+            "error"
+        );
+
+        list.innerHTML =
+        '<div class="empty-documents">Error al cargar documentos.</div>';
+
+    } finally {
+
+        documentsLoading = false;
+
+    }
+
+}
+
+
+// ======================================
+// 19. MOSTRAR DOCUMENTOS
+// ======================================
+
+function renderDocuments(documents) {
+
+    const list =
+    document.getElementById("documentsList");
+
+    const count =
+    document.getElementById("documentsCount");
+
+    count.textContent =
+    documents.length + (
+        documents.length === 1
+        ? " documento registrado"
+        : " documentos registrados"
+    );
+
+    if (!documents.length) {
+
+        list.innerHTML =
+        '<div class="empty-documents">No hay documentos que mostrar.</div>';
+
+        return;
+    }
+
+    list.innerHTML = documents.map(doc => {
+
+        const adminButtons =
+        currentRole === "admin"
+        ? `
+            <button class="doc-btn secondary small"
+                type="button"
+                onclick="editDocument('${escapeHTML(doc.id)}')">
+                EDITAR
+            </button>
+
+            <button class="doc-btn danger small"
+                type="button"
+                onclick="deleteDocument('${escapeHTML(doc.id)}')">
+                ELIMINAR
+            </button>
+        `
+        : "";
+
+        return `
+            <article class="document-item">
+
+                <div class="document-info">
+
+                    <h3>📄 ${escapeHTML(doc.nombre)}</h3>
+
+                    <p>${escapeHTML(doc.descripcion || "Sin descripción")}</p>
+
+                    <div class="document-date">
+                        Registrado: ${escapeHTML(formatDocumentDate(doc.created_at))}
+                    </div>
+
+                </div>
+
+                <div class="document-actions">
+
+                    <button class="doc-btn small"
+                        type="button"
+                        onclick="viewDocument('${escapeHTML(doc.id)}')">
+                        VER PDF
+                    </button>
+
+                    <button class="doc-btn secondary small"
+                        type="button"
+                        onclick="downloadDocument('${escapeHTML(doc.id)}')">
+                        DESCARGAR
+                    </button>
+
+                    ${adminButtons}
+
+                </div>
+
+            </article>
+        `;
+
+    }).join("");
+
+}
+
+
+// ======================================
+// 20. BUSCAR DOCUMENTOS
+// ======================================
+
+function filterDocuments() {
+
+    const term =
+    document.getElementById("documentSearch")
+    .value.trim().toLowerCase();
+
+    const filtered = documentsCache.filter(doc => {
+
+        const name =
+        (doc.nombre || "").toLowerCase();
+
+        const description =
+        (doc.descripcion || "").toLowerCase();
+
+        return name.includes(term) || description.includes(term);
+
+    });
+
+    renderDocuments(filtered);
+
+}
+
+
+// ======================================
+// 21. MOSTRAR FORMULARIO
+// ======================================
+
+function showDocumentForm() {
+
+    if (currentRole !== "admin") {
+        return;
+    }
+
+    editingDocumentId = null;
+
+    document.getElementById("documentFormTitle").textContent =
+    "Agregar documento PDF";
+
+    document.getElementById("saveDocumentButton").textContent =
+    "GUARDAR DOCUMENTO";
+
+    document.getElementById("documentName").value = "";
+    document.getElementById("documentDescription").value = "";
+    document.getElementById("documentFile").value = "";
+
+    document.getElementById("documentFile").required = true;
+
+    document.getElementById("fileHelp").textContent =
+    "Seleccione un archivo PDF de máximo 5 MB.";
+
+    document.getElementById("documentForm").classList.remove("hidden");
+
+    document.getElementById("documentForm").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+}
+
+
+function cancelDocumentForm() {
+
+    editingDocumentId = null;
+
+    document.getElementById("documentForm").classList.add("hidden");
+
+    document.getElementById("saveDocumentForm").reset();
+
+    document.getElementById("documentFile").required = false;
+
+}
+
+
+// ======================================
+// 22. EDITAR DOCUMENTO
+// ======================================
+
+function editDocument(id) {
+
+    if (currentRole !== "admin") {
+        return;
+    }
+
+    const doc =
+    documentsCache.find(item => item.id === id);
+
+    if (!doc) {
+        alert("No se encontró el documento seleccionado.");
+        return;
+    }
+
+    editingDocumentId = id;
+
+    document.getElementById("documentFormTitle").textContent =
+    "Editar documento";
+
+    document.getElementById("saveDocumentButton").textContent =
+    "GUARDAR CAMBIOS";
+
+    document.getElementById("documentName").value =
+    doc.nombre || "";
+
+    document.getElementById("documentDescription").value =
+    doc.descripcion || "";
+
+    document.getElementById("documentFile").value = "";
+    document.getElementById("documentFile").required = false;
+
+    document.getElementById("fileHelp").textContent =
+    "Si desea reemplazar el PDF, seleccione uno nuevo. Si no selecciona archivo, se conservará el actual.";
+
+    document.getElementById("documentForm").classList.remove("hidden");
+
+    document.getElementById("documentForm").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+}
+
+
+// ======================================
+// 23. SUBIR ARCHIVO A STORAGE
+// ======================================
+
+async function uploadPDF(file) {
+
+    const path = generateDocumentPath(file);
+
+    const { data, error } =
+    await supabaseClient
+    .storage
+    .from(DOCUMENTS_BUCKET)
+    .upload(path, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: "application/pdf"
+    });
+
+    if (error) {
+        throw error;
+    }
+
+    return data.path;
+
+}
+
+
+// ======================================
+// 24. GUARDAR DOCUMENTO
+// ======================================
+
+document.getElementById("saveDocumentForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (currentRole !== "admin") {
+
+        setDocumentsStatus(
+            "No tiene permisos para guardar documentos.",
+            "error"
+        );
+
+        return;
+    }
+
+    const name =
+    document.getElementById("documentName").value.trim();
+
+    const description =
+    document.getElementById("documentDescription").value.trim();
+
+    const fileInput =
+    document.getElementById("documentFile");
+
+    const file =
+    fileInput.files[0];
+
+    const button =
+    document.getElementById("saveDocumentButton");
+
+    if (!name) {
+
+        setDocumentsStatus(
+            "Ingrese el nombre del documento.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (!editingDocumentId && !file) {
+
+        setDocumentsStatus(
+            "Debe seleccionar un archivo PDF.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (file) {
+
+        const validationError = validatePDF(file);
+
+        if (validationError) {
+
+            setDocumentsStatus(validationError, "error");
+
+            return;
+        }
+
+    }
+
+    button.disabled = true;
+
+    button.textContent = "GUARDANDO...";
+
+    setDocumentsStatus("Guardando documento...");
+
+    let newPath = null;
+
+    try {
+
+        // NUEVO DOCUMENTO
+
+        if (!editingDocumentId) {
+
+            newPath = await uploadPDF(file);
+
+            const { error } =
+            await supabaseClient
+            .from(DOCUMENTS_TABLE)
+            .insert({
+
+                nombre: name,
+                descripcion: description || null,
+                ruta_archivo: newPath
+
+            });
+
+            if (error) {
+
+                // Si falla el registro de la tabla,
+                // intentamos retirar el archivo recién subido.
+
+                const { error: cleanupError } =
+                await supabaseClient
+                .storage
+                .from(DOCUMENTS_BUCKET)
+                .remove([newPath]);
+
+                if (cleanupError) {
+                    console.error("No se pudo retirar archivo sin registro:", cleanupError);
+                }
+
+                throw error;
+            }
+
+            cancelDocumentForm();
+
+            setDocumentsStatus(
+                "Documento agregado correctamente.",
+                "success"
+            );
+
+        } else {
+
+            // EDICIÓN DE DOCUMENTO EXISTENTE
+
+            const oldDocument =
+            documentsCache.find(item => item.id === editingDocumentId);
+
+            if (!oldDocument) {
+                throw new Error("No se encontró el documento que desea editar.");
+            }
+
+            let finalPath = oldDocument.ruta_archivo;
+
+            // Si se eligió un PDF nuevo,
+            // primero se sube con una ruta nueva.
+
+            if (file) {
+
+                newPath = await uploadPDF(file);
+
+                finalPath = newPath;
+
+            }
+
+            const { error } =
+            await supabaseClient
+            .from(DOCUMENTS_TABLE)
+            .update({
+
+                nombre: name,
+                descripcion: description || null,
+                ruta_archivo: finalPath
+
+            })
+            .eq("id", editingDocumentId);
+
+            if (error) {
+
+                // Si falla la actualización de la tabla,
+                // retiramos el archivo nuevo para evitar sobrantes.
+
+                if (newPath) {
+
+                    const { error: cleanupError } =
+                    await supabaseClient
+                    .storage
+                    .from(DOCUMENTS_BUCKET)
+                    .remove([newPath]);
+
+                    if (cleanupError) {
+                        console.error("No se pudo retirar archivo nuevo:", cleanupError);
+                    }
+
+                }
+
+                throw error;
+            }
+
+            // Si el registro ya apunta al archivo nuevo,
+            // retiramos el archivo anterior.
+
+            if (newPath && oldDocument.ruta_archivo) {
+
+                const { error: removeOldError } =
+                await supabaseClient
+                .storage
+                .from(DOCUMENTS_BUCKET)
+                .remove([oldDocument.ruta_archivo]);
+
+                if (removeOldError) {
+
+                    console.error("No se pudo retirar PDF anterior:", removeOldError);
+
+                    setDocumentsStatus(
+                        "Los cambios se guardaron, pero no se pudo retirar el PDF anterior del almacenamiento.",
+                        "error"
+                    );
+
+                } else {
+
+                    setDocumentsStatus(
+                        "Documento actualizado y PDF reemplazado correctamente.",
+                        "success"
+                    );
+
+                }
+
+            } else {
+
+                setDocumentsStatus(
+                    "Información del documento actualizada correctamente.",
+                    "success"
+                );
+
+            }
+
+            cancelDocumentForm();
+
+        }
+
+        await loadDocuments();
+
+    } catch (error) {
+
+        console.error("Error guardando documento:", error);
+
+        setDocumentsStatus(
+            "No se pudo guardar el documento: " +
+            (error.message || "Error desconocido."),
+            "error"
+        );
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent =
+        editingDocumentId
+        ? "GUARDAR CAMBIOS"
+        : "GUARDAR DOCUMENTO";
+
+    }
+
+});
+
+
+// ======================================
+// 25. VER PDF
+// ======================================
+
+async function viewDocument(id) {
+
+    const doc =
+    documentsCache.find(item => item.id === id);
+
+    if (!doc) {
+        alert("No se encontró el documento.");
+        return;
+    }
+
+    // Abrir ventana durante el clic para evitar
+    // que el navegador bloquee la nueva pestaña.
+
+    const newWindow = window.open("about:blank", "_blank");
+
+    if (!newWindow) {
+
+        alert("El navegador bloqueó la ventana. Permita las ventanas emergentes para SIPSA.");
+
+        return;
+    }
+
+    newWindow.document.title = "Abriendo documento SIPSA...";
+
+    try {
+
+        const { data, error } =
+        await supabaseClient
+        .storage
+        .from(DOCUMENTS_BUCKET)
+        .createSignedUrl(doc.ruta_archivo, 120);
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || !data.signedUrl) {
+            throw new Error("No se pudo generar el enlace privado.");
+        }
+
+        newWindow.location.href = data.signedUrl;
+
+    } catch (error) {
+
+        console.error("Error abriendo PDF:", error);
+
+        newWindow.close();
+
+        alert(
+            "No se pudo abrir el documento. Verifique su acceso e intente nuevamente."
+        );
+
+    }
+
+}
+
+
+// ======================================
+// 26. DESCARGAR PDF
+// ======================================
+
+async function downloadDocument(id) {
+
+    const doc =
+    documentsCache.find(item => item.id === id);
+
+    if (!doc) {
+        alert("No se encontró el documento.");
+        return;
+    }
+
+    setDocumentsStatus(
+        "Preparando descarga de " + doc.nombre + "..."
+    );
+
+    try {
+
+        const { data, error } =
+        await supabaseClient
+        .storage
+        .from(DOCUMENTS_BUCKET)
+        .download(doc.ruta_archivo);
+
+        if (error) {
+            throw error;
+        }
+
+        const url = URL.createObjectURL(data);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download =
+        doc.nombre.toLowerCase().endsWith(".pdf")
+        ? doc.nombre
+        : doc.nombre + ".pdf";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+        }, 60000);
+
+        setDocumentsStatus(
+            "Descarga iniciada correctamente.",
+            "success"
+        );
+
+    } catch (error) {
+
+        console.error("Error descargando PDF:", error);
+
+        setDocumentsStatus(
+            "No se pudo descargar el PDF. " + error.message,
+            "error"
+        );
+
+    }
+
+}
+
+
+// ======================================
+// 27. ELIMINAR DOCUMENTO
+// ======================================
+
+async function deleteDocument(id) {
+
+    if (currentRole !== "admin") {
+        return;
+    }
+
+    const doc =
+    documentsCache.find(item => item.id === id);
+
+    if (!doc) {
+
+        alert("No se encontró el documento.");
+
+        return;
+    }
+
+    const confirmed = confirm(
+        '¿Está seguro de eliminar el documento "' +
+        doc.nombre +
+        '"? Esta acción no se puede deshacer.'
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    setDocumentsStatus("Eliminando documento...");
+
+    try {
+
+        // Primero eliminamos el registro de la tabla.
+
+        const { error: databaseError } =
+        await supabaseClient
+        .from(DOCUMENTS_TABLE)
+        .delete()
+        .eq("id", id);
+
+        if (databaseError) {
+            throw databaseError;
+        }
+
+        // Después retiramos el archivo del bucket privado.
+
+        const { error: storageError } =
+        await supabaseClient
+        .storage
+        .from(DOCUMENTS_BUCKET)
+        .remove([doc.ruta_archivo]);
+
+        if (storageError) {
+
+            console.error("No se pudo retirar archivo de Storage:", storageError);
+
+            setDocumentsStatus(
+                "El registro fue eliminado, pero no se pudo retirar el archivo del almacenamiento. Se requiere revisar ese archivo.",
+                "error"
+            );
+
+        } else {
+
+            setDocumentsStatus(
+                "Documento eliminado correctamente.",
+                "success"
+            );
+
+        }
+
+        await loadDocuments();
+
+    } catch (error) {
+
+        console.error("Error eliminando documento:", error);
+
+        setDocumentsStatus(
+            "No se pudo eliminar el documento: " +
+            (error.message || "Error desconocido."),
+            "error"
+        );
+
+    }
+
+}
+
+
+// ======================================
+// 28. CERRAR SESIÓN
 // ======================================
 
 async function logout() {
@@ -1677,16 +2228,18 @@ async function logout() {
         );
 
         return;
-
     }
 
     app.style.display = "none";
-
     loginScreen.style.display = "flex";
 
     recoveryMode = false;
-
     recoveryInProgress = false;
+
+    currentUser = null;
+    currentRole = null;
+
+    documentsCache = [];
 
     cleanRecoveryURL();
 
@@ -1696,7 +2249,8 @@ async function logout() {
 
     document.getElementById("loginMessage").textContent = "";
 
-    document.getElementById("loginMessage").classList.remove("success");
+    document.getElementById("loginMessage")
+    .classList.remove("success");
 
     closeMenu();
 
