@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+de<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -54,7 +54,7 @@ const MODULES={
 };
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 const money=v=>"Q "+Number(v||0).toLocaleString("es-GT",{minimumFractionDigits:2,maximumFractionDigits:2});
-function dateFmt(v){if(!v)return "—";let s=String(v).slice(0,10),d=new Date(s+"T12:00:00");return isNaN(d)?esc(v):d.toLocaleDateString("es-GT")}
+function dateFmt(v){if(v===null||v===undefined||v==="")return "—";let d=null;if(typeof v==="number"&&window.XLSX){let x=XLSX.SSF.parse_date_code(v);if(x)d=new Date(x.y,x.m-1,x.d,12)}else{let s=String(v).trim();if(/^\d{1,2}[/-]\d{1,2}[/-]\d{4}$/.test(s)){let a=s.split(/[/-]/);d=new Date(Number(a[2]),Number(a[1])-1,Number(a[0]),12)}else{let iso=s.slice(0,10);d=new Date(iso+"T12:00:00")}}return !d||isNaN(d)?esc(v):d.toLocaleDateString("es-GT")}
 function setStatus(el,msg,type=""){el.textContent=msg;el.className="status "+type}
 const isAdmin=()=>currentRole==="admin";
 function alias(v){let x=v.trim().toLowerCase();return({"usuario1":"servidor1@sipsapoligrafia.com","usuario 1":"servidor1@sipsapoligrafia.com","usuario uno":"servidor1@sipsapoligrafia.com","usuario2":"servidor2@sipsapoligrafia.com","usuario 2":"servidor2@sipsapoligrafia.com","usuario dos":"servidor2@sipsapoligrafia.com"})[x]||x}
@@ -81,7 +81,9 @@ function renderCrud(n){let m=MODULES[n];$("moduleContent").innerHTML=`<div class
 async function loadCrud(n){let m=MODULES[n];if(!m)return;let target=$("moduleTable");if(target)target.innerHTML='<div class="empty">Cargando información...</div>';try{let {data,error}=await sb.from(m.table).select("*");if(error)throw error;cache[n]=data||[];if(activeModule===n)filterCrud()}catch(e){if(activeModule===n){$("moduleTable").innerHTML='<div class="empty">No fue posible consultar los registros.</div>';$("moduleStatus").textContent="Error al consultar "+m.table+": "+e.message;$("moduleStatus").className="status error";}console.error("Error cargando "+n,e)}}
 function facturaStatus(r){let s=String(r.dictamen||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();return s.includes("factura pagada el dia")||/\b(pagada|pagado|cancelada|cancelado|liquidada|liquidado)\b/.test(s)?"pagada":"pendiente"}
 let invoiceTab="todas",selectedInvoiceMonth=null;
-function invoiceMonthKey(r){let v=String(r.mes||"").slice(0,10);if(/^\d{4}-\d{2}/.test(v))return v.slice(0,7);let d=excelDate(r.mes,r.fecha_emision);return d?d.slice(0,7):"sin-mes"}
+function invoiceMonthKey(r){let v=String(r.mes||"").slice(0,10);if(/^\d{4}-\d{2}/.test(v))return v.slice(0,7);let d=excelDate(r.mes,r.fecha_emision)||excelDate(r.fecha_emision);return d?d.slice(0,7):"sin-mes"}
+function invoiceDateValue(r){let d=excelDate(r.fecha_emision)||excelDate(r.mes);return d?Date.parse(d+"T12:00:00"):0}
+function sortInvoices(rows){return [...rows].sort((a,b)=>invoiceDateValue(b)-invoiceDateValue(a)||String(b.created_at||"").localeCompare(String(a.created_at||"")))}
 function invoiceMonthLabel(key){if(key==="sin-mes")return "Sin mes";let [y,m]=key.split("-").map(Number);return new Date(y,m-1,1,12).toLocaleDateString("es-GT",{month:"long",year:"numeric"})}
 function setInvoiceMonth(key){selectedInvoiceMonth=key;invoiceTab="todas";filterCrud()}
 function backInvoiceMonths(){selectedInvoiceMonth=null;filterCrud()}
@@ -89,7 +91,7 @@ function filterCrud(){let n=activeModule,m=MODULES[n];if(!m||!cache[n])return;le
  if(n==="Facturas"){
   let paid=rows.filter(r=>facturaStatus(r)==="pagada"),pending=rows.filter(r=>facturaStatus(r)==="pendiente");
   $("moduleSummary").innerHTML+=`<div class="summary-card"><span>Facturas pagadas</span><strong>${paid.length}</strong></div><div class="summary-card"><span>Próximas a pagar / pendientes</span><strong>${pending.length}</strong></div>`;
-  let monthRows=rows.filter(r=>selectedInvoiceMonth?invoiceMonthKey(r)===selectedInvoiceMonth:true);
+  let monthRows=sortInvoices(rows.filter(r=>selectedInvoiceMonth?invoiceMonthKey(r)===selectedInvoiceMonth:true));
   if(!selectedInvoiceMonth){
    let groups={};rows.forEach(r=>{let k=invoiceMonthKey(r);(groups[k]??=[]).push(r)});
    let keys=Object.keys(groups).sort((a,b)=>{if(a==="sin-mes")return 1;if(b==="sin-mes")return -1;return b.localeCompare(a)});
@@ -100,6 +102,7 @@ function filterCrud(){let n=activeModule,m=MODULES[n];if(!m||!cache[n])return;le
   }
   return
  }
+ if(["Egresos","Cheques","Procesos del día"].includes(n)){let dk=n==="Cheques"?"fecha":n==="Egresos"?"mes":"fecha";rows=[...rows].sort((a,b)=>String(b[dk]||"").localeCompare(String(a[dk]||"")))}
  if(!rows.length){$("moduleTable").innerHTML='<div class="empty">No hay registros para mostrar.</div>';return}let cols=m.fields.map(f=>f[0]);$("moduleTable").innerHTML=`<div class="table-wrap"><table><thead><tr>${m.fields.map(f=>`<th>${esc(f[1])}</th>`).join("")}${isAdmin()?"<th>Acciones</th>":""}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(k=>{let f=m.fields.find(x=>x[0]===k);return `<td>${f[2]==="date"?dateFmt(r[k]):f[2]==="number"?money(r[k]):esc(r[k]??"—")}</td>`}).join("")}${isAdmin()?`<td><div class="actions"><button class="btn secondary" onclick="editRecord('${esc(n)}','${esc(r.id)}')">EDITAR</button><button class="btn danger" onclick="deleteRecord('${esc(n)}','${esc(r.id)}')">ELIMINAR</button></div></td>`:""}</tr>`).join("")}</tbody></table></div>`}
 function invoiceTable(rows){if(!rows.length)return '<div class="empty">No hay facturas en este apartado.</div>';let m=MODULES.Facturas;return `<div class="table-wrap"><table class="invoice-table"><thead><tr>${m.fields.map(f=>`<th>${esc(f[1])}</th>`).join("")}${isAdmin()?"<th>Acciones</th>":""}</tr></thead><tbody>${rows.map(r=>{let paid=facturaStatus(r)==="pagada";return `<tr class="${paid?"invoice-paid":"invoice-pending"}">${m.fields.map(f=>`<td>${f[0]==="dictamen"?`<span class="invoice-state ${paid?"paid":"pending"}">${paid?"PAGADA":"PENDIENTE"}</span> <span>${esc(r.dictamen??"—")}</span>`:f[2]==="date"?dateFmt(r[f[0]]):f[2]==="number"?money(r[f[0]]):esc(r[f[0]]??"—")}</td>`).join("")}${isAdmin()?`<td><div class="actions"><button class="btn secondary" onclick="editRecord('Facturas','${esc(r.id)}')">EDITAR</button><button class="btn danger" onclick="deleteRecord('Facturas','${esc(r.id)}')">ELIMINAR</button></div></td>`:""}</tr>`}).join("")}</tbody></table></div>`}
 function setInvoiceTab(t){invoiceTab=t;filterCrud()}
@@ -122,12 +125,12 @@ function editContact(c){newContact(c.cliente_id,c)}async function deleteContact(
 
 /* IMPORTACIÓN DE TODAS LAS HOJAS OPERATIVAS DEL LIBRO */
 function excelPanel(){if(!isAdmin())return;$("excelArea").innerHTML=`<div class="form-panel"><h3>Importar / actualizar libro Excel</h3><div class="field"><label>Seleccione el archivo Excel (.xlsx o .xls)</label><input id="excelFile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></div><p class="file-note">Se procesan las hojas EMPRESAS, FACTURAS, EGRESOS, CHEQUES y PROCESOS. No se procesa INGRESOS. La importación compara registros para evitar duplicados y no elimina información de Supabase.</p><div class="form-actions"><button class="btn" id="importBtn" onclick="importExcel()">IMPORTAR / ACTUALIZAR</button><button class="btn secondary" onclick="$('excelArea').innerHTML=''">CERRAR</button></div><div id="excelStatus" class="status"></div></div>`}
-function normHeader(v){return String(v??"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")}
+function normHeader(v){return String(v??"").replace(/\r?\n/g," ").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")}
 function normSheet(v){return normHeader(v).replace(/_/g,"")}
 function pick(o,keys){for(let k of keys){let nk=normHeader(k);if(o[nk]!==undefined&&o[nk]!==null&&String(o[nk]).trim()!=="")return o[nk]}return null}
-function parseMoney(v){if(v===null||v===undefined||v==="")return 0;if(typeof v==="number")return Number.isFinite(v)?v:0;let s=String(v).trim().replace(/[Qq$€£\s]/g,"");if(s.includes(",")&&s.includes(".")){s=s.lastIndexOf(",")>s.lastIndexOf(".")?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"")}else if(s.includes(",")){let p=s.split(",");s=p[p.length-1].length<=2?p.join("."):p.join("")}let n=Number(s.replace(/[^\d.-]/g,""));return Number.isFinite(n)?n:0}
+function parseMoney(v){if(v===null||v===undefined||String(v).trim()==="")return null;if(typeof v==="number")return Number.isFinite(v)?v:null;let s=String(v).trim().replace(/[Qq$€£\s]/g,"").replace(/[()]/g,m=>m==="("?"-":"");if(s.includes(",")&&s.includes(".")){s=s.lastIndexOf(",")>s.lastIndexOf(".")?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"")}else if(s.includes(",")){let p=s.split(",");s=p[p.length-1].length<=2?p.join("."):p.join("")}let n=Number(s.replace(/[^\d.-]/g,""));return Number.isFinite(n)?n:null}
 function excelDate(v,fallbackDate=null){if(v===null||v===undefined||v==="")return null;if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);if(typeof v==="number"){if(v>=1&&v<=12&&Number.isInteger(v)){let fy=excelDate(fallbackDate);let y=fy?Number(fy.slice(0,4)):new Date().getFullYear();return `${y}-${String(v).padStart(2,"0")}-01`}let d=XLSX.SSF.parse_date_code(v);if(d)return `${d.y}-${String(d.m).padStart(2,"0")}-${String(d.d).padStart(2,"0")}`}let s=String(v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);let full=s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);if(full)return `${full[3]}-${full[2].padStart(2,"0")}-${full[1].padStart(2,"0")}`;let ym=s.match(/^(\d{4})[-/](\d{1,2})$/);if(ym&&+ym[2]>=1&&+ym[2]<=12)return `${ym[1]}-${String(+ym[2]).padStart(2,"0")}-01`;let monthNames={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};let norm=s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();let found=Object.keys(monthNames).find(k=>new RegExp(`\\b${k}\\b`).test(norm));if(found){let yearMatch=norm.match(/\b(19\d{2}|20\d{2})\b/),fb=excelDate(fallbackDate),year=yearMatch?Number(yearMatch[1]):fb?Number(fb.slice(0,4)):new Date().getFullYear();return `${year}-${String(monthNames[found]).padStart(2,"0")}-01`}let onlyMonth=norm.match(/^\s*(1[0-2]|0?[1-9])\s*$/);if(onlyMonth){let fb=excelDate(fallbackDate),year=fb?Number(fb.slice(0,4)):new Date().getFullYear();return `${year}-${String(+onlyMonth[1]).padStart(2,"0")}-01`}return null}
-function sheetRows(wb,names){let target=wb.SheetNames.find(s=>names.map(normSheet).includes(normSheet(s)));if(!target)return null;return XLSX.utils.sheet_to_json(wb.Sheets[target],{defval:null,raw:true})}
+function sheetRows(wb,names){let wanted=names.map(normSheet),target=wb.SheetNames.find(s=>wanted.includes(normSheet(s)));if(!target){let candidates=wb.SheetNames.filter(s=>wanted.some(w=>normSheet(s).includes(w)||w.includes(normSheet(s))));if(candidates.length===1)target=candidates[0]}if(!target)return null;let matrix=XLSX.utils.sheet_to_json(wb.Sheets[target],{header:1,defval:null,raw:true});if(!matrix.length)return [];let known=["empresa","cliente","mes","fecha","fecha_emision","monto","monto_quetzales","numero","numero_cheque","numero_factura","beneficiario","concepto","detalle","descripcion","servicio","tipo_egreso","poligrafista","dictamen","motivo","area","nombre_colaborador","telefono","correo_electronico"];let headerIndex=0,best=-1;for(let i=0;i<Math.min(matrix.length,18);i++){let score=(matrix[i]||[]).reduce((n,v)=>{let h=normHeader(v);return n+(known.includes(h)?3:(known.some(k=>h&& (h.includes(k)||k.includes(h)))?1:0))},0);if(score>best){best=score;headerIndex=i}}let headers=(matrix[headerIndex]||[]).map((v,i)=>normHeader(v)||("columna_"+(i+1)));let out=[];for(let i=headerIndex+1;i<matrix.length;i++){let vals=matrix[i]||[];if(!vals.some(v=>v!==null&&v!==undefined&&String(v).trim()!==""))continue;let row={};headers.forEach((h,j)=>{if(h)row[h]=vals[j]??null});out.push(row)}return out}
 function mappedRows(rows,mapper){return (rows||[]).map(row=>{let o={};Object.entries(row).forEach(([k,v])=>o[normHeader(k)]=v);return mapper(o)}).filter(Boolean)}
 async function findMatch(table,filters){
  let usable=Object.entries(filters).filter(([k,v])=>v!==null&&v!==undefined&&String(v).trim()!=="");
@@ -145,7 +148,6 @@ async function saveImported(table,row,matchKeys){
  if(found.record){let {error}=await sb.from(table).update(row).eq("id",found.record.id);if(error)throw error;return "actualizados"}
  let {error}=await sb.from(table).insert(row);if(error)throw error;return "nuevos";
 }
-function sheetRows(wb,names){let wanted=names.map(normSheet);let target=wb.SheetNames.find(s=>wanted.includes(normSheet(s)));if(!target)return null;return XLSX.utils.sheet_to_json(wb.Sheets[target],{defval:null,raw:true});}
 function addCount(counts,status){if(counts[status]!==undefined)counts[status]++;}
 async function runSheet(label,fn,report){try{let result=await fn();if(result&&result.missing)report.missing.push(label);else if(result&&result.rows===0)report.empty.push(label)}catch(e){report.errors.push(label+": "+(e?.message||String(e)));console.error("Error importando hoja "+label,e)}}
 async function importExcel(){
@@ -155,18 +157,18 @@ async function importExcel(){
  let btn=$("importBtn");btn.disabled=true;
  setStatus($("excelStatus"),"Leyendo el libro Excel...");
  let counts={nuevos:0,actualizados:0,omitidos:0,duplicados:0};
- let report={missing:[],empty:[],errors:[]};
+ let report={missing:[],empty:[],errors:[],processed:{}};
  try{
   let wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
   const processRows=async(label,names,mapper,table,keys)=>{
    let raw=sheetRows(wb,names);if(raw===null){report.missing.push(label);return}
-   let rows=mappedRows(raw,mapper);if(!rows.length){report.empty.push(label);return}
+   let rows=mappedRows(raw,mapper);report.processed[label]=rows.length;if(!rows.length){report.empty.push(label);return}
    for(let r of rows){
     try{
      // No se intenta hacer coincidencias incompletas: evita unir filas distintas por campos vacíos.
      let rowKeys=typeof keys==="function"?keys(r):keys;
-     let keyValues=rowKeys.map(k=>r[k]);
-     if(keyValues.some(v=>v===null||v===undefined||String(v).trim()==="")){counts.omitidos++;continue}
+     rowKeys=rowKeys.filter(k=>r[k]!==null&&r[k]!==undefined&&String(r[k]).trim()!=="");
+     if(!rowKeys.length){counts.omitidos++;continue}
      let status=await saveImported(table,r,rowKeys);addCount(counts,status);
     }catch(e){report.errors.push(label+" ("+(r.empresa||r.beneficiario||r.numero||r.detalle||"registro")+"): "+e.message);console.error(e)}
    }
@@ -175,27 +177,27 @@ async function importExcel(){
   await runSheet("FACTURAS",()=>processRows("FACTURAS",["facturas"],o=>{
    let empresa=pick(o,["empresa","cliente","compania","nombre_empresa","razon_social"]);if(!empresa)return null;
    let num=pick(o,["numero_factura","numero_de_factura","numero factura","no_factura","no factura","no_de_factura","factura","no","numero","n_factura","nro_factura"]);
-   let motivo=pick(o,["motivo","detalle"]),fecha=excelDate(pick(o,["fecha_emision","fecha emision","fecha"]));
-   return {mes:excelDate(pick(o,["mes"]),fecha),empresa:String(empresa).trim(),motivo,numero_factura:num==null?null:String(num).trim(),monto_quetzales:parseMoney(pick(o,["monto_quetzales","monto_en_quetzales","monto quetzales","monto","total","valor"])),fecha_emision:fecha,dictamen:pick(o,["dictamen","estado","estatus"])==null?null:String(pick(o,["dictamen","estado","estatus"])).trim()};
+   let motivo=pick(o,["motivo","detalle","concepto","descripcion","descripcion_factura"]),fecha=excelDate(pick(o,["fecha_emision","fecha emision","fecha de emision","fecha","fecha_factura"]));
+   return {mes:excelDate(pick(o,["mes","mes_factura","mes de factura","periodo"]),fecha),empresa:String(empresa).trim(),motivo,numero_factura:num==null?null:String(num).trim(),monto_quetzales:parseMoney(pick(o,["monto_quetzales","monto_en_quetzales","monto quetzales","monto en quetzales","monto q","monto quetzales q","monto factura","monto","total","valor","importe","cantidad"])),fecha_emision:fecha,dictamen:pick(o,["dictamen","estado","estatus"])==null?null:String(pick(o,["dictamen","estado","estatus"])).trim()};
   },"facturas",r=>r.numero_factura?["empresa","numero_factura"]:["empresa","motivo","fecha_emision","monto_quetzales"]),report);
   // EGRESOS
   await runSheet("EGRESOS",()=>processRows("EGRESOS",["egresos"],o=>{
-   let detalle=pick(o,["detalle","descripcion","concepto"]);if(!detalle)return null;
-   return {mes:excelDate(pick(o,["mes"])),tipo_egreso:pick(o,["tipo_egreso","tipo de egreso","tipo"]),detalle:String(detalle).trim(),monto:parseMoney(pick(o,["monto","monto_quetzales","valor"])),dictamen:pick(o,["dictamen","estado"])};
-  },"egresos",["mes","detalle","monto"]),report);
+   let detalle=pick(o,["detalle","descripcion","concepto","gasto","descripcion del egreso","nombre del gasto"]);if(!detalle)return null;
+   return {mes:excelDate(pick(o,["mes","mes_del_egreso","periodo","periodo_de_pago","fecha","fecha_egreso"])),tipo_egreso:pick(o,["tipo_egreso","tipo de egreso","tipo","categoria","rubro"]),detalle:String(detalle).trim(),monto:parseMoney(pick(o,["monto","monto_quetzales","monto q","monto del egreso","valor","valor q","total","importe","cantidad"])),dictamen:pick(o,["dictamen","estado","estatus"])};
+  },"egresos",r=>r.mes?["mes","detalle","monto"]:["detalle","monto"]),report);
   // CHEQUES
   await runSheet("CHEQUES",()=>processRows("CHEQUES",["cheques","cheque"],o=>{
-   let num=pick(o,["numero","numero_cheque","numero_de_cheque","numero cheque","no_cheque","no_de_cheque","no cheque","no","num","nro","no_de_cheque"]);
-   let beneficiario=pick(o,["beneficiario","a_favor_de","a favor de","nombre_beneficiario"]);
+   let num=pick(o,["numero","numero_cheque","numero_de_cheque","numero cheque","no_cheque","no_de_cheque","no cheque","no","num","nro","no_de_cheque","cheque"]);
+   let beneficiario=pick(o,["beneficiario","a_favor_de","a favor de","nombre_beneficiario","pagado_a","nombre"]);
    if(!num&&!beneficiario)return null;
-   return {fecha:excelDate(pick(o,["fecha","fecha_emision","fecha del cheque"])),numero:num==null?null:String(num).trim(),beneficiario:beneficiario==null?null:String(beneficiario).trim(),concepto:pick(o,["concepto","motivo","detalle","descripcion"]),monto:parseMoney(pick(o,["monto","monto_quetzales","valor","cantidad"]))};
+   return {fecha:excelDate(pick(o,["fecha","fecha_emision","fecha del cheque","fecha_de_pago"])),numero:num==null?null:String(num).trim(),beneficiario:beneficiario==null?null:String(beneficiario).trim(),concepto:pick(o,["concepto","motivo","detalle","descripcion"]),monto:parseMoney(pick(o,["monto","monto_quetzales","monto q","monto del cheque","valor","cantidad","importe","total"]))};
   },"cheques",r=>r.numero?["numero"]:["fecha","beneficiario","concepto","monto"]),report);
   // PROCESOS DEL DÍA
   await runSheet("PROCESOS",()=>processRows("PROCESOS",["procesos","procesos_del_dia","procesos del dia","procesos del día"],o=>{
-   let empresa=pick(o,["empresa","cliente","compania"]),servicio=pick(o,["servicio","tipo_servicio","tipo de servicio"]);
+   let empresa=pick(o,["empresa","cliente","compania","nombre_empresa"]),servicio=pick(o,["servicio","tipo_servicio","tipo de servicio","servicio solicitado","tipo de prueba","prueba"]);
    if(!empresa&&!servicio)return null;
-   return {empresa:empresa==null?null:String(empresa).trim(),servicio:servicio==null?null:String(servicio).trim(),fecha:excelDate(pick(o,["fecha","fecha_proceso","fecha del proceso"])),monto:parseMoney(pick(o,["monto","monto_quetzales","valor","precio"])),poligrafista:pick(o,["poligrafista","evaluador","examinador"]) };
-  },"procesos",["empresa","servicio","fecha"]),report);
+   return {empresa:empresa==null?null:String(empresa).trim(),servicio:servicio==null?null:String(servicio).trim(),fecha:excelDate(pick(o,["fecha","fecha_proceso","fecha del proceso","fecha programada","fecha de servicio","fecha de evaluacion","fecha del examen"])),monto:parseMoney(pick(o,["monto","monto_quetzales","monto q","monto del proceso","valor","precio","total","importe"])),poligrafista:pick(o,["poligrafista","evaluador","examinador","examinador poligrafico"]) };
+  },"procesos",r=>{let k=[];if(r.empresa)k.push("empresa");if(r.servicio)k.push("servicio");if(r.fecha)k.push("fecha");return k}),report);
   // EMPRESAS Y CONTACTOS: primero garantiza la empresa; después procesa cada contacto sin frenar otras filas.
   await runSheet("EMPRESAS / CLIENTES",async()=>{
    let raw=sheetRows(wb,["empresas","clientes"]);if(raw===null){report.missing.push("EMPRESAS / CLIENTES");return}
@@ -228,7 +230,7 @@ async function importExcel(){
   for(let n of ["Facturas","Egresos","Cheques","Procesos del día"]){try{let m=MODULES[n],{data,error}=await sb.from(m.table).select("*");if(error)throw error;cache[n]=data||[]}catch(e){report.errors.push("Lectura de "+n+": "+e.message)}}
   try{let {data,error}=await sb.from("clientes").select("id,empresa").order("empresa");if(error)throw error;cache.Clientes=data||[]}catch(e){report.errors.push("Lectura de Clientes: "+e.message)}
   if(activeModule==="Clientes")filterClients();else if(MODULES[activeModule]&&!MODULES[activeModule].custom)filterCrud();
-  let msg=`Importación finalizada. ${counts.nuevos} nuevos; ${counts.actualizados} actualizados; ${counts.duplicados} coincidencias duplicadas sin modificar; ${counts.omitidos} omitidos por datos clave incompletos.`;
+  let msg=`Importación finalizada. ${counts.nuevos} nuevos; ${counts.actualizados} actualizados; ${counts.duplicados} coincidencias duplicadas sin modificar; ${counts.omitidos} omitidos por no tener datos suficientes para identificarlos.`;if(Object.keys(report.processed).length)msg+=` Filas reconocidas: ${Object.entries(report.processed).map(([k,v])=>k+": "+v).join("; ")}.`;
   if(report.missing.length)msg+=` Hojas no encontradas: ${[...new Set(report.missing)].join(", ")}.`;
   if(report.empty.length)msg+=` Hojas sin filas reconocibles: ${[...new Set(report.empty)].join(", ")}.`;
   if(report.errors.length)msg+=` Errores en ${report.errors.length} operación(es): ${report.errors.slice(0,5).join(" | ")}${report.errors.length>5?" | ...":""}`;
