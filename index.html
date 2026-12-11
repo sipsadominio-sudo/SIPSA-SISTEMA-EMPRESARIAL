@@ -37,7 +37,7 @@ const SUPABASE_URL="https://dqlyhjstzybpmuepwbup.supabase.co";
 const SUPABASE_KEY="sb_publishable_y1rsASMajZVVXCYkYJTjtA_XogRzqn9";
 const SITE_URL="https://sipsapoligrafia.com/SIPSA-SISTEMA-EMPRESARIAL/";
 const DOCUMENTS_TABLE="documentos";
-const DOCUMENTS_BUCKET="documentos-sipsa.";
+const DOCUMENTS_BUCKET="documentos-sipsa";
 const MAX_PDF_SIZE=5*1024*1024;
 const LOGO_URL="https://sipsapoligrafia.com/NUEVO%20LOGO%20SIPSA%202026.PNG";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
@@ -47,7 +47,7 @@ const MODULES={
  "Facturas":{table:"facturas",icon:"📄",desc:"Facturación, facturas pagadas y próximas a pagar.",fields:[["mes","Mes","date"],["empresa","Empresa","text",true],["motivo","Motivo","text"],["numero_factura","Número de factura","text"],["monto_quetzales","Monto (Q)","number"],["fecha_emision","Fecha de emisión","date"],["dictamen","Dictamen","text"]],search:["empresa","motivo","numero_factura","dictamen","mes"],amount:"monto_quetzales"},
  "Egresos":{table:"egresos",icon:"💸",desc:"Pagos programados para los días 15 y 30 de cada mes.",fields:[["mes","Fecha de emisión","date"],["detalle","Detalle","text",true],["monto","Monto (Q)","number"]],search:["detalle","tipo_egreso","mes"],amount:"monto"},
  "Cheques":{table:"cheques",icon:"🧾",desc:"Registro y consulta de cheques emitidos.",fields:[["fecha","Fecha","date"],["numero","Número de cheque","text"],["monto","Monto en quetzales","number"],["beneficiario","Beneficiario","text"],["concepto","Motivo","text"]],search:["numero","beneficiario","nombre_beneficiario","fecha_del_cheque","concepto","fecha"],amount:"monto"},
- "Procesos del día":{table:"procesos",icon:"📋",desc:"Control de servicios y procesos organizados por mes.",fields:[["mes","Mes","month"],["empresa","Empresa","text"],["servicio","Servicio","text"],["fecha","Fecha","date"],["monto","Monto (Q)","number"]],search:["empresa","servicio","fecha"],amount:"monto"},
+ "Procesos del día":{table:"procesos",icon:"📋",desc:"Control de servicios y procesos organizados por mes.",fields:[["mes","Mes","month"],["empresa","Empresa","text"],["servicio","Servicio","text"],["fecha","Fecha","date"],["monto","Monto (Q)","number"],["poligrafista","Poligrafista","text"]],search:["empresa","servicio","fecha","poligrafista"],amount:"monto"},
  "Clientes":{table:"clientes",icon:"👥",desc:"Directorio de empresas y contactos.",fields:[["empresa","Empresa","text",true]],search:["empresa"],custom:"clientes"},
  "Saldo actual en cuentas":{table:"cuentas",icon:"🏦",desc:"Consulta y administración de saldos disponibles.",fields:[["nombre_cuenta","Nombre de cuenta","text",true],["banco","Banco","text"],["saldo_actual","Saldo actual (Q)","number"]],search:["nombre_cuenta","banco"],amount:"saldo_actual"},
  "Documentos":{table:"documentos",icon:"📁",desc:"Documentación institucional privada.",custom:"documents"}
@@ -152,7 +152,7 @@ function newContact(cid,c=null){if(!isAdmin())return;let fs=[["area","Área"],["
 function editContact(c){newContact(c.cliente_id,c)}async function deleteContact(id,cid){if(!isAdmin()||!confirm("¿Eliminar contacto?"))return;let {error}=await sb.from("contactos_clientes").delete().eq("id",id);if(error)alert(error.message);else showContacts(cid)}
 
 /* IMPORTACIÓN DE TODAS LAS HOJAS OPERATIVAS DEL LIBRO */
-function excelPanel(){if(!isAdmin())return;$("excelArea").innerHTML=`<div class="form-panel"><h3>Importar / actualizar libro Excel</h3><div class="field"><label>Seleccione el archivo Excel (.xlsx o .xls)</label><input id="excelFile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></div><p class="file-note">Se procesan las hojas EMPRESAS, FACTURAS, EGRESOS, CHEQUES y PROCESOS. No se procesa INGRESOS. La importación compara registros para evitar duplicados y no elimina información de Supabase.</p><div class="form-actions"><button class="btn" id="importBtn" onclick="importExcel()">IMPORTAR / ACTUALIZAR</button><button class="btn secondary" onclick="$('excelArea').innerHTML=''">CERRAR</button></div><div id="excelStatus" class="status"></div></div>`}
+function excelPanel(){if(!isAdmin())return;$("excelArea").innerHTML=`<div class="form-panel"><h3>Importar / actualizar libro Excel</h3><div class="field"><label>Seleccione el archivo Excel (.xlsx o .xls)</label><input id="excelFile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></div><p class="file-note">Se procesan las hojas EMPRESAS, FACTURAS, EGRESOS, CHEQUES y PROCESOS. No se procesa INGRESOS. En FACTURAS se leen directamente los encabezados numero_factura y monto_quetzales. En PROCESOS incluye poligrafista. La importación compara registros para evitar duplicados y no elimina información de Supabase.</p><div class="form-actions"><button class="btn" id="importBtn" onclick="importExcel()">IMPORTAR / ACTUALIZAR</button><button class="btn secondary" onclick="$('excelArea').innerHTML=''">CERRAR</button></div><div id="excelStatus" class="status"></div></div>`}
 function normHeader(v){return String(v??"").replace(/\r?\n/g," ").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")}
 function normSheet(v){return normHeader(v).replace(/_/g,"")}
 function pick(o,keys){for(let k of keys){let nk=normHeader(k);if(o[nk]!==undefined&&o[nk]!==null&&String(o[nk]).trim()!=="")return o[nk]}return null}
@@ -251,10 +251,10 @@ async function importExcel(){
   // FACTURAS: reconoce exactamente Mes, Empresa, Motivo, Número de factura, Monto, Fecha emisión y Dictamen.
   await runSheet("FACTURAS",()=>processRows("FACTURAS",["facturas"],o=>{
    let empresa=pick(o,["empresa"]);if(!empresa)return null;
-   let num=pick(o,["numero_de_factura","numero_factura","numero_factura_no","numero_de_factura_emitida","factura_numero","nro_factura","no_factura","no_de_factura","num_factura","n_factura","factura","numero","no"]);
+   let num=pick(o,["numero_factura","numero_de_factura","numero_factura_no","numero_de_factura_emitida","factura_numero","nro_factura","no_factura","no_de_factura","num_factura","n_factura","factura","numero","no"]);
    let fecha=excelDate(pick(o,["fecha_emision","fecha_de_emision","fecha"]));
    let mes=excelDate(pick(o,["mes","periodo"]),fecha)||excelDate(fecha);
-   let monto=parseMoney(pick(o,["monto_q","monto","monto_q_","monto_quetzales","monto_en_quetzales","monto_en_q","monto_en_quetzales_q","monto_factura","monto_factura_q","valor_factura","total","valor","importe"]));
+   let monto=parseMoney(pick(o,["monto_quetzales","monto_q","monto","monto_q_","monto_en_quetzales","monto_en_q","monto_en_quetzales_q","monto_factura","monto_factura_q","valor_factura","total","valor","importe"]));
    return {mes,empresa:String(empresa).trim(),motivo:pick(o,["motivo"]),numero_factura:num==null?null:String(num).trim(),monto_quetzales:monto,fecha_emision:fecha,dictamen:pick(o,["dictamen"])==null?null:String(pick(o,["dictamen"])).trim()};
   },"facturas",r=>r.numero_factura?["empresa","numero_factura"]:["empresa","fecha_emision","motivo"]),report);
   // EGRESOS: importa cada bloque de pagos; la fecha completa se conserva en la columna mes existente.
@@ -271,12 +271,13 @@ async function importExcel(){
    let beneficiario=pick(o,["beneficiario","nombre_beneficiario","beneficiario_nombre","nombre_del_beneficiario","beneficiario_del_cheque","nombre_a_quien_fue_dirigido_el_cheque","nombre_a_favor_de","nombre_a_favor_del_beneficiario","nombre_del_beneficiario_del_cheque","nombre_beneficiario_cheque","beneficiario_cheque","a_favor_de","a_nombre_de","a_nombre_del_beneficiario","paguese_a","girado_a","destinatario","nombre"]);let fecha=excelDate(pick(o,["fecha","fecha_del_cheque","fecha_emision","fecha_de_emision","fecha_de_pago","fecha_cheque"]));
    if(!num&&!beneficiario&&!fecha)return null;
    return {fecha,numero:num==null?null:String(num).trim(),monto:parseMoney(pick(o,["monto","monto_q","monto_quetzales","monto_en_quetzales","monto_en_q","monto_del_cheque","valor","cantidad","total","importe"])),beneficiario:beneficiario==null?null:String(beneficiario).trim(),concepto:pick(o,["motivo","concepto"])};
-  },"cheques",r=>r.numero&&r.fecha?["numero","fecha"]:r.numero?["numero"]:["fecha","beneficiario","nombre_beneficiario","fecha_del_cheque","concepto"]),report);
+  },"cheques",r=>r.numero&&r.fecha?["numero","fecha"]:r.numero?["numero"]:r.fecha&&r.beneficiario?["fecha","beneficiario"]:r.fecha?["fecha"]:["beneficiario","concepto"]),report);
   // PROCESOS DEL DÍA
   await runSheet("PROCESOS",()=>processRows("PROCESOS",["procesos","procesos_del_dia","procesos del dia","procesos del día"],o=>{
    let empresa=pick(o,["empresa","cliente","compania","nombre_empresa","nombre_de_empresa","empresa_cliente","empresa_solicitante","nombre_de_la_empresa","nombre_del_cliente","nombre_cliente"]),servicio=pick(o,["servicio","tipo_servicio","tipo_de_servicio","servicio_solicitado","tipo_de_prueba","tipo_prueba","prueba","servicio_a_realizar","servicio_realizado","servicio_requerido","tipo_prueba","tipo_de_evaluacion","evaluacion"]);
    let fecha=excelDate(pick(o,["fecha","fecha_proceso","fecha_del_proceso","fecha_programada","fecha_de_servicio","fecha_de_evaluacion","fecha_del_examen","fecha_de_realizacion","fecha_del_servicio"]));if(!empresa&&!servicio&&!fecha)return null;
-   return {empresa:empresa==null?null:String(empresa).trim(),servicio:servicio==null?null:String(servicio).trim(),fecha,monto:parseMoney(pick(o,["monto","monto_quetzales","monto_q","monto_del_proceso","valor","precio","total","importe"]))};
+   let poligrafista=pick(o,["poligrafista","nombre_poligrafista","nombre_del_poligrafista","evaluador","examinador","examinador_poligrafico"]);
+   return {empresa:empresa==null?null:String(empresa).trim(),servicio:servicio==null?null:String(servicio).trim(),fecha,monto:parseMoney(pick(o,["monto","monto_quetzales","monto_q","monto_del_proceso","valor","precio","total","importe"])),poligrafista:poligrafista==null?null:String(poligrafista).trim()};
   },"procesos",r=>{let k=[];if(r.empresa)k.push("empresa");if(r.servicio)k.push("servicio");if(r.fecha)k.push("fecha");return k}),report);
   // EMPRESAS Y CONTACTOS: primero garantiza la empresa; después procesa cada contacto sin frenar otras filas.
   await runSheet("EMPRESAS / CLIENTES",async()=>{
