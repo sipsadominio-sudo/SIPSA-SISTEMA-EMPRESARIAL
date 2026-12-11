@@ -14,7 +14,35 @@
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:Montserrat,sans-serif;background:var(--bg);color:#172235;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
 .login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#101827,#1b3555)}.login-box{width:100%;max-width:430px;background:#fff;border-radius:17px;padding:38px 30px;box-shadow:0 15px 50px #0004}.logo{text-align:center;margin-bottom:28px}.logo img{max-width:240px;max-height:110px;object-fit:contain}.logo h1{font-size:36px;font-weight:800;color:var(--blue);letter-spacing:3px}.logo p{font-size:11px;color:var(--muted);margin-top:7px}.login-box h2{text-align:center;font-size:20px;margin-bottom:22px}.field{margin-bottom:15px}.field label{display:block;font-size:11px;font-weight:700;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid #d8e0ea;border-radius:8px;font-size:13px;background:#fff;outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:#2865a0}.primary-btn,.btn{border:0;border-radius:8px;background:var(--blue);color:#fff;padding:12px 15px;font-size:11px;font-weight:700}.primary-btn{width:100%;padding:14px}.primary-btn:hover,.btn:hover{background:var(--blue2)}button:disabled{opacity:.55;cursor:wait}.secondary{background:#e8eef5;color:var(--blue)}.danger{background:#9d3434;color:white}.message{font-size:12px;line-height:1.6;margin-top:12px;color:var(--red);overflow-wrap:anywhere}.message.success{color:var(--green)}.secondary-link{display:block;text-align:center;margin-top:17px;font-size:11px;color:#2865a0;text-decoration:underline;cursor:pointer}
 #app{display:none}.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:var(--navy);color:#fff;padding:22px 15px;overflow:auto;z-index:20}.sidebar-logo{text-align:center;padding:8px 0 24px;border-bottom:1px solid #344155}.sidebar-logo img{max-width:190px;max-height:78px;object-fit:contain}.sidebar-logo h2{font-size:27px;letter-spacing:3px}.sidebar-logo p{font-size:9px;color:#aebbd0;margin-top:6px}.menu-title{font-size:9px;color:#8293a9;margin:22px 9px 10px;font-weight:700}.menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#d6deea;padding:12px 11px;margin-bottom:4px;border-radius:7px;font-size:11px;font-weight:600}.menu button:hover,.menu button.active{background:#23466e;color:#fff}.logout-btn{background:#963838!important;margin-top:18px}.main{margin-left:250px;min-height:100vh}.topbar{background:#fff;padding:17px 27px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.topbar h2{font-size:17px}.user-info{font-size:10px;color:#64748b;text-align:right;overflow-wrap:anywhere}.content{padding:27px}.welcome{margin-bottom:24px}.welcome h1{font-size:24px;margin-bottom:7px}.welcome p{font-size:11px;color:#7b8798}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.module-card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:20px;min-height:125px;cursor:pointer;transition:.2s}.module-card:hover{transform:translateY(-2px);box-shadow:0 7px 20px #17223512}.module-icon{font-size:23px;margin-bottom:12px}.module-card h3{font-size:13px;margin-bottom:6px}.module-card p{font-size:10px;color:#8490a0;line-height:1.5}.section-view{display:none;background:#fff;border-radius:12px;padding:23px;min-height:300px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:17px}.section-head h2{font-size:19px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.toolbar input{flex:1;min-width:170px;padding:10px;border:1px solid #d8e0ea;border-radius:8px;font-size:12px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px;margin:10px 0}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #edf0f4;font-size:10px;vertical-align:middle}th{background:#f6f8fb;color:#526174;font-weight:700}td{color:#354256}tr:last-child td{border-bottom:0}.actions{display:flex;gap:5px;flex-wrap:wrap}.actions .btn{padding:7px 9px;font-size:9px}.form-panel{background:#f6f8fb;border:1px solid var(--line);padding:17px;border-radius:10px;margin:14px 0}.form-panel h3{font-size:13px;color:var(--blue);margin-bottom:13px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.form-grid .field.full{grid-column:1/-1}.form-actions{display:flex;gap:8px;flex-wrap:wrap}.status{font-size:11px;line-height:1.6;margin:12px 0;color:#64748b;overflow-wrap:anywhere}.status.error{color:var(--red)}.status.success{color:var(--green)}.empty{padding:23px;text-align:center;background:#f7f9fc;color:#8490a0;border-radius:8px;font-size:11px}.footer{text-align:center;color:#a0a9b6;font-size:9px;margin-top:30px}.mobile-menu{display:none;background:var(--blue);color:white;border:0;border-radius:6px;padding:8px 11px}.summary{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:15px}.summary-card{background:#f6f8fb;border:1px solid var(--line);border-radius:9px;padding:13px 16px;min-width:155px}.summary-card span{display:block;font-size:9px;color:var(--muted)}.summary-card strong{display:block;font-size:17px;margin-top:5px;color:var(--blue)}.file-note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:6px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tabs button{border:1px solid var(--line);border-radius:7px;background:#f6f8fb;color:#42536a;padding:9px 12px;font-size:10px;font-weight:700}.tabs button.active{background:var(--blue);color:white}.pill{display:inline-block;border-radius:20px;padding:4px 8px;background:#e8eef5;color:#23466e;font-size:9px;font-weight:700}.expense-month-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:14px 0 20px}.expense-month-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:16px;text-align:left;min-height:92px;cursor:pointer}.expense-month-card:hover{border-color:#7b9bbd}.expense-month-card strong{display:block;color:var(--blue);font-size:14px;text-transform:capitalize;margin-bottom:7px}.expense-month-card span{display:block;color:var(--muted);font-size:10px;line-height:1.5}.expense-month-card .month-count{font-size:17px;font-weight:800;color:#172235;margin-top:5px}.invoice-month-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:14px 0 20px}.invoice-month-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:15px;text-align:left;min-height:105px;box-shadow:0 2px 7px #17223508;transition:.15s}.invoice-month-card:hover{border-color:#7b9bbd;transform:translateY(-1px)}.invoice-month-card strong{display:block;color:var(--blue);font-size:14px;text-transform:capitalize;margin-bottom:8px}.invoice-month-card span{display:block;color:var(--muted);font-size:10px;line-height:1.6}.invoice-month-card .month-count{font-size:18px;font-weight:800;color:#172235;margin-top:6px}.invoice-back{margin:4px 0 12px}.invoice-table tr.invoice-paid td{background:#e9f6ed;color:#205b35}.invoice-table tr.invoice-pending td{background:#fff2e5;color:#87501e}.invoice-state{display:inline-block;border-radius:20px;padding:4px 8px;font-size:9px;font-weight:800;white-space:nowrap}.invoice-state.paid{background:#ccebd5;color:#176437}.invoice-state.pending{background:#ffe0bd;color:#8a4b10}.invoice-legend{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 12px;font-size:10px;color:#526174}.invoice-legend span{display:inline-flex;align-items:center;gap:5px}.invoice-dot{width:10px;height:10px;border-radius:3px;display:inline-block}.invoice-dot.paid{background:#8bc99e}.invoice-dot.pending{background:#f0b36f}
-@media(max-width:950px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.sidebar{display:none;width:260px}.sidebar.open{display:block}.main{margin-left:0}.mobile-menu{display:block;flex-shrink:0}.topbar{padding:14px}.topbar h2{font-size:13px}.content{padding:17px 13px}.cards{grid-template-columns:1fr;gap:10px}.welcome h1{font-size:20px}.section-view{padding:16px}.form-grid{grid-template-columns:1fr}.form-grid .field.full{grid-column:auto}.section-head h2{font-size:17px}.user-info{max-width:48%}}
+@media(max-width:950px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){
+ body{font-size:15px}
+ .sidebar{display:none;width:260px}
+ .sidebar.open{display:block}
+ .main{margin-left:0}
+ .mobile-menu{display:block;flex-shrink:0}
+ .topbar{padding:14px}
+ .topbar h2{font-size:16px}
+ .user-info{font-size:11px;max-width:52%}
+ .content{padding:18px 12px}
+ .cards{grid-template-columns:1fr;gap:10px}
+ .welcome h1{font-size:22px}
+ .welcome p,.module-card p{font-size:13px}
+ .module-card h3{font-size:15px}
+ .section-view{padding:15px 12px}
+ .form-grid{grid-template-columns:1fr}
+ .form-grid .field.full{grid-column:auto}
+ .section-head h2{font-size:19px}
+ .toolbar input{font-size:14px;min-height:42px}
+ .btn,.primary-btn,.tabs button{font-size:12px;min-height:40px}
+ .field label{font-size:13px}
+ .field input,.field textarea,.field select{font-size:15px;min-height:43px}
+ th,td{font-size:12px;padding:12px 10px}
+ .summary-card span,.file-note,.status,.empty{font-size:12px}
+ .summary-card strong{font-size:19px}
+ .invoice-month-card strong,.expense-month-card strong{font-size:15px}
+ .invoice-month-card span,.expense-month-card span{font-size:12px}
+ .actions .btn{font-size:11px;min-height:36px}
+}.sidebar.open{display:block}.main{margin-left:0}.mobile-menu{display:block;flex-shrink:0}.topbar{padding:14px}.topbar h2{font-size:13px}.content{padding:17px 13px}.cards{grid-template-columns:1fr;gap:10px}.welcome h1{font-size:20px}.section-view{padding:16px}.form-grid{grid-template-columns:1fr}.form-grid .field.full{grid-column:auto}.section-head h2{font-size:17px}.user-info{max-width:48%}}
 </style>
 </head>
 <body>
@@ -103,7 +131,7 @@ function renderEgresosGroups(rows){let m=MODULES.Egresos,groups={};rows.forEach(
 function displayFieldValue(r,f){if(f[2]==="month")return monthLabelFromDate(r.fecha);return f[2]==="date"?dateFmt(r[f[0]]):f[2]==="number"?money(r[f[0]]):esc(r[f[0]]??"—")}
 function setInvoiceMonth(key){selectedInvoiceMonth=key;invoiceTab="todas";filterCrud()}
 function backInvoiceMonths(){selectedInvoiceMonth=null;filterCrud()}
-function filterCrud(){let n=activeModule,m=MODULES[n];if(!m||!cache[n])return;let q=($("moduleSearch")?.value||"").toLowerCase().trim(),rows=cache[n].filter(r=>(m.search||[]).some(k=>String(r[k]??"").toLowerCase().includes(q))||(n==="Facturas"&&(String(r.mes||"").toLowerCase().includes(q)||invoiceMonthLabel(invoiceMonthKey(r)).toLowerCase().includes(q)))||(n==="Cheques"&&monthLabelFromDate(r.fecha).toLowerCase().includes(q)));if(m.amount && !['Facturas','Cheques'].includes(n)){let total=rows.reduce((s,r)=>s+(parseMoney(r[m.amount])??0),0);$("moduleSummary").innerHTML=`<div class="summary-card"><span>${n==="Saldo actual en cuentas"?"Saldo total":"Total"}</span><strong>${money(total)}</strong></div>`}else $("moduleSummary").innerHTML="";
+function filterCrud(){let n=activeModule,m=MODULES[n];if(!m||!cache[n])return;let q=($("moduleSearch")?.value||"").toLowerCase().trim(),rows=cache[n].filter(r=>(m.search||[]).some(k=>String(r[k]??"").toLowerCase().includes(q))||(n==="Facturas"&&(String(r.mes||"").toLowerCase().includes(q)||invoiceMonthLabel(invoiceMonthKey(r)).toLowerCase().includes(q)))||(n==="Cheques"&&monthLabelFromDate(r.fecha).toLowerCase().includes(q)));if(m.amount && !['Facturas','Cheques','Egresos'].includes(n)){let total=rows.reduce((s,r)=>s+(parseMoney(r[m.amount])??0),0);$("moduleSummary").innerHTML=`<div class="summary-card"><span>${n==="Saldo actual en cuentas"?"Saldo total":"Total"}</span><strong>${money(total)}</strong></div>`}else $("moduleSummary").innerHTML="";
  if(n==="Facturas"){
   let monthRows=sortInvoices(rows.filter(r=>selectedInvoiceMonth?invoiceMonthKey(r)===selectedInvoiceMonth:true));
   if(!selectedInvoiceMonth){
@@ -142,8 +170,42 @@ async function deleteRecord(n,id){if(!isAdmin()||!confirm("¿Desea eliminar este
 
 /* CLIENTES Y CONTACTOS */
 function renderClientes(){$("moduleContent").innerHTML=`<div class="toolbar"><input id="clientSearch" placeholder="Buscar empresa..." oninput="filterClients()"><button class="btn secondary" onclick="loadClients()">ACTUALIZAR</button>${isAdmin()?'<button class="btn" onclick="newClient()">+ AGREGAR CLIENTE</button>':""}</div><div id="clientFormArea"></div><div id="clientStatus" class="status"></div><div id="clientList"></div>`;loadClients()}
-async function loadClients(){try{let {data,error}=await sb.from("clientes").select("id,empresa").order("empresa");if(error)throw error;cache.Clientes=data||[];filterClients();setStatus($("clientStatus"),`${cache.Clientes.length} empresa(s) cargada(s).`,"success")}catch(e){$("clientList").innerHTML='<div class="empty">No fue posible cargar clientes.</div>';$("clientStatus").textContent="Error al consultar clientes: "+e.message;$("clientStatus").className="status error";console.error(e)}}
-function filterClients(){let q=($("clientSearch")?.value||"").toLowerCase(),rows=(cache.Clientes||[]).filter(x=>String(x.empresa||"").toLowerCase().includes(q));$("clientList").innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Contactos</th>${isAdmin()?"<th>Acciones</th>":""}</tr></thead><tbody>${rows.map(c=>`<tr><td>${esc(c.empresa)}</td><td><button class="btn secondary" onclick="showContacts('${esc(c.id)}')">VER CONTACTOS</button></td>${isAdmin()?`<td><div class="actions"><button class="btn secondary" onclick="editClient('${esc(c.id)}')">EDITAR</button><button class="btn danger" onclick="deleteClient('${esc(c.id)}')">ELIMINAR</button></div></td>`:""}</tr>`).join("")}</tbody></table></div>`:'<div class="empty">No hay clientes registrados.</div>'}
+async function loadClients(){
+ try{
+  const [clientsResult,processResult]=await Promise.all([
+   sb.from("clientes").select("id,empresa").order("empresa"),
+   sb.from("procesos").select("empresa,servicio")
+  ]);
+  if(clientsResult.error)throw clientsResult.error;
+  if(processResult.error)throw processResult.error;
+  cache.Clientes=clientsResult.data||[];
+  const serviceMap={};
+  (processResult.data||[]).forEach(r=>{
+   const company=String(r.empresa||"").trim();
+   const service=String(r.servicio||"").trim();
+   if(!company||!service)return;
+   const key=company.toLocaleLowerCase();
+   serviceMap[key]=serviceMap[key]||[];
+   if(!serviceMap[key].some(x=>x.toLocaleLowerCase()===service.toLocaleLowerCase()))serviceMap[key].push(service);
+  });
+  cache.ClientServices=serviceMap;
+  filterClients();
+  setStatus($("clientStatus"),`${cache.Clientes.length} empresa(s) cargada(s).`,"success");
+ }catch(e){
+  $("clientList").innerHTML='<div class="empty">No fue posible cargar empresas y servicios.</div>';
+  $("clientStatus").textContent="Error al consultar empresas y servicios: "+e.message;
+  $("clientStatus").className="status error";
+  console.error(e);
+ }
+}
+function filterClients(){
+ const q=($("clientSearch")?.value||"").toLowerCase().trim();
+ const rows=(cache.Clientes||[]).filter(x=>String(x.empresa||"").toLowerCase().includes(q));
+ $("clientList").innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Servicio brindado</th></tr></thead><tbody>${rows.map(c=>{
+  const services=(cache.ClientServices||{})[String(c.empresa||"").trim().toLocaleLowerCase()]||[];
+  return `<tr><td>${esc(c.empresa)}</td><td>${services.length?esc(services.join(", ")):"—"}</td></tr>`;
+ }).join("")}</tbody></table></div>`:'<div class="empty">No hay clientes registrados.</div>';
+}
 function newClient(c=null){if(!isAdmin())return;$("clientFormArea").innerHTML=`<div class="form-panel"><h3>${c?"Editar":"Agregar"} cliente</h3><form id="clientForm"><div class="field"><label>Empresa *</label><input name="empresa" required value="${esc(c?.empresa||"")}"></div><div class="form-actions"><button class="btn">GUARDAR</button><button type="button" class="btn secondary" onclick="cancelClient()">CANCELAR</button></div></form></div>`;$("clientForm").onsubmit=async e=>{e.preventDefault();let empresa=new FormData(e.currentTarget).get("empresa").trim();try{let r=c?await sb.from("clientes").update({empresa}).eq("id",c.id):await sb.from("clientes").insert({empresa});if(r.error)throw r.error;cancelClient();await loadClients();setStatus($("clientStatus"),"Cliente guardado.","success")}catch(err){setStatus($("clientStatus"),err.message,"error")}}}
 function editClient(id){let c=cache.Clientes.find(x=>x.id===id);if(c)newClient(c)}function cancelClient(){$("clientFormArea").innerHTML=""}
 async function deleteClient(id){if(!isAdmin()||!confirm("¿Eliminar cliente?"))return;try{let {error}=await sb.from("clientes").delete().eq("id",id);if(error)throw error;await loadClients()}catch(e){setStatus($("clientStatus"),e.message,"error")}}
@@ -152,7 +214,7 @@ function newContact(cid,c=null){if(!isAdmin())return;let fs=[["area","Área"],["
 function editContact(c){newContact(c.cliente_id,c)}async function deleteContact(id,cid){if(!isAdmin()||!confirm("¿Eliminar contacto?"))return;let {error}=await sb.from("contactos_clientes").delete().eq("id",id);if(error)alert(error.message);else showContacts(cid)}
 
 /* IMPORTACIÓN DE TODAS LAS HOJAS OPERATIVAS DEL LIBRO */
-function excelPanel(){if(!isAdmin())return;$("excelArea").innerHTML=`<div class="form-panel"><h3>Importar / actualizar libro Excel</h3><div class="field"><label>Seleccione el archivo Excel (.xlsx o .xls)</label><input id="excelFile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></div><p class="file-note">Se procesan las hojas EMPRESAS, FACTURAS, EGRESOS, CHEQUES y PROCESOS. No se procesa INGRESOS. En FACTURAS se leen directamente los encabezados numero_factura y monto_quetzales. En PROCESOS incluye poligrafista. La importación compara registros para evitar duplicados y no elimina información de Supabase.</p><div class="form-actions"><button class="btn" id="importBtn" onclick="importExcel()">IMPORTAR / ACTUALIZAR</button><button class="btn secondary" onclick="$('excelArea').innerHTML=''">CERRAR</button></div><div id="excelStatus" class="status"></div></div>`}
+function excelPanel(){if(!isAdmin())return;$("excelArea").innerHTML=`<div class="form-panel"><h3>Importar / actualizar libro Excel</h3><div class="field"><label>Seleccione el archivo Excel (.xlsx o .xls)</label><input id="excelFile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></div><p class="file-note">Se procesan las hojas EMPRESAS, FACTURAS, EGRESOS, CHEQUES y PROCESOS. No se procesa INGRESOS. En FACTURAS se leen directamente los encabezados numero_factura y monto_quetzales. En PROCESOS también importa el campo poligrafista. La importación compara registros para evitar duplicados y no elimina información de Supabase.</p><div class="form-actions"><button class="btn" id="importBtn" onclick="importExcel()">IMPORTAR / ACTUALIZAR</button><button class="btn secondary" onclick="$('excelArea').innerHTML=''">CERRAR</button></div><div id="excelStatus" class="status"></div></div>`}
 function normHeader(v){return String(v??"").replace(/\r?\n/g," ").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")}
 function normSheet(v){return normHeader(v).replace(/_/g,"")}
 function pick(o,keys){for(let k of keys){let nk=normHeader(k);if(o[nk]!==undefined&&o[nk]!==null&&String(o[nk]).trim()!=="")return o[nk]}return null}
