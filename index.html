@@ -47,8 +47,8 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSe
 let currentUser=null,currentRole="consulta",activeModule="",cache={},editingId=null,recoveryMode=false,docs=[];
 const $=id=>document.getElementById(id);
 const MODULES={
- "Facturas":{table:"facturas",icon:"📄",desc:"Facturación, facturas pagadas y próximas a pagar.",fields:[["mes","Mes","date"],["empresa","Empresa","text",true],["motivo","Motivo","text"],["monto_quetzales","Monto (Q)","number"],["fecha_emision","Fecha de emisión","date"],["dictamen","Dictamen","text"]],search:["empresa","motivo","dictamen","mes"],amount:"monto_quetzales"},
- "Egresos":{table:"egresos",icon:"💸",desc:"Pagos programados para los días 15 y 30 de cada mes.",fields:[["mes","Mes","month"],["mes","Fecha de emisión","date"],["detalle","Detalle","text",true],["monto","Monto","number"],["dictamen","Dictamen","select"]],search:["detalle","tipo_egreso","mes","dictamen"],amount:"monto"},
+ "Facturas":{table:"facturas",icon:"📄",desc:"Facturación, cobros realizados y facturas pendientes.",fields:[["mes","Mes","date"],["empresa","Empresa","text",true],["motivo","Motivo","text"],["monto_quetzales","Monto (Q)","number"],["fecha_emision","Fecha de emisión","date"],["dictamen","Dictamen","text"],["fecha_pago","Fecha real de pago","date"]],search:["empresa","motivo","dictamen","mes"],amount:"monto_quetzales"},
+ "Egresos":{table:"egresos",icon:"💸",desc:"Control de egresos y pagos efectivamente realizados.",fields:[["mes","Mes","month"],["mes","Fecha de emisión","date"],["detalle","Detalle","text",true],["monto","Monto","number"],["dictamen","Dictamen","select"],["fecha_pago","Fecha real de pago","date"]],search:["detalle","tipo_egreso","mes","dictamen"],amount:"monto"},
  "Cheques":{table:"cheques",icon:"🧾",desc:"Registro y consulta de cheques emitidos.",fields:[["fecha","Fecha","date"],["numero","Número de cheque","text"],["monto","Monto en quetzales","number"],["beneficiario","Beneficiario","text"],["concepto","Motivo","text"]],search:["numero","beneficiario","nombre_beneficiario","fecha_del_cheque","concepto","fecha"],amount:"monto"},
  "Clientes":{table:"clientes",icon:"👥",desc:"Listado de empresas.",fields:[["empresa","Empresa","text",true]],search:["empresa"],custom:"clientes"},
  "Saldo actual en cuentas":{table:"cuentas",icon:"🏦",desc:"Consulta y administración de saldos disponibles.",fields:[["nombre_cuenta","Nombre de cuenta","text",true],["banco","Banco","text"],["saldo_actual","Saldo actual (Q)","number"]],search:["nombre_cuenta","banco"],amount:"saldo_actual"},
@@ -79,7 +79,7 @@ initialize();setLogo();
 
 /* CRUD */
 function fieldControl(f,val=""){let[k,l,t,req]=f;let control=t==="select"?`<select name="${esc(k)}" ${req?"required":""}><option value="">Seleccionar estado</option><option value="Pendiente de pagar" ${(!val||String(val).toLowerCase()==="pendiente de pagar")?"selected":""}>Pendiente de pagar</option><option value="Pagado" ${String(val||"").toLowerCase()==="pagado"?"selected":""}>Pagado</option></select>`:`<input name="${esc(k)}" type="${t==="number"?"number":t}" ${t==="number"?'step="0.01"':''} value="${esc(val??"")}" ${req?"required":""}>`;return `<div class="field"><label>${esc(l)}${req?" *":""}</label>${control}</div>`}
-function renderCrud(n){let m=MODULES[n];$("moduleContent").innerHTML=`<div class="toolbar"><input id="moduleSearch" type="search" placeholder="Buscar ${esc(n.toLowerCase())}..." oninput="filterCrud()"><button class="btn secondary" onclick="loadCrud('${esc(n)}')">ACTUALIZAR</button>${isAdmin()?`<button class="btn" onclick="newRecord('${esc(n)}')">+ AGREGAR</button>`:""}${["Facturas","Egresos","Cheques"].includes(n)&&isAdmin()?`<button class="btn" onclick="excelPanel()">CARGAR / ACTUALIZAR EXCEL</button>`:""}</div><div id="excelArea"></div><div id="moduleFormArea"></div><div id="moduleStatus" class="status"></div><div id="moduleSummary" class="summary"></div><div id="moduleTable"></div>`;loadCrud(n)}
+function renderCrud(n){let m=MODULES[n];$("moduleContent").innerHTML=`<div class="toolbar"><input id="moduleSearch" type="search" placeholder="Buscar ${esc(n.toLowerCase())}..." oninput="filterCrud()"><button class="btn secondary" onclick="loadCrud('${esc(n)}')">ACTUALIZAR</button>${isAdmin()?`<button class="btn" onclick="newRecord('${esc(n)}')">+ AGREGAR</button>`:""}${["Facturas","Egresos","Cheques"].includes(n)&&isAdmin()?`<button class="btn" onclick="excelPanel()">CARGAR / ACTUALIZAR EXCEL</button>`:""}${n==="Facturas"?`<button class="btn" onclick="showFinancialComparison()">COMPARACIÓN FINANCIERA</button>`:""}</div><div id="excelArea"></div><div id="financialComparison"></div><div id="moduleFormArea"></div><div id="moduleStatus" class="status"></div><div id="moduleSummary" class="summary"></div><div id="moduleTable"></div>`;loadCrud(n)}
 function firstPresent(r,keys){for(const k of keys){const v=r?.[k];if(v!==null&&v!==undefined&&String(v).trim()!=="")return v}return null}
 function normalizeCrudRows(n,rows){return (rows||[]).map(r=>{const x={...r};if(n==="Facturas"){x.monto_quetzales=firstPresent(r,["monto_quetzales","monto_en_quetzales","monto_en_q","monto_factura","monto_factura_q","valor_factura","monto","monto_q","total","valor","importe"])}if(n==="Cheques"){x.beneficiario=firstPresent(r,["beneficiario","nombre_beneficiario","beneficiario_nombre","nombre_del_beneficiario","beneficiario_del_cheque","nombre_a_quien_fue_dirigido_el_cheque","nombre_a_favor_de","nombre_a_favor_del_beneficiario","nombre_del_beneficiario_del_cheque","nombre_beneficiario_cheque","beneficiario_cheque","a_favor_de","a_nombre_de","a_nombre_del_beneficiario","paguese_a","girado_a","destinatario","nombre"])}return x})}
 async function loadCrud(n){let m=MODULES[n];if(!m)return;let target=$("moduleTable");if(target)target.innerHTML='<div class="empty">Cargando información...</div>';try{let {data,error}=await sb.from(m.table).select("*");if(error)throw error;cache[n]=normalizeCrudRows(n,data||[]);if(activeModule===n)filterCrud()}catch(e){if(activeModule===n){$("moduleTable").innerHTML='<div class="empty">No fue posible consultar los registros.</div>';$("moduleStatus").textContent="Error al consultar "+m.table+": "+e.message;$("moduleStatus").className="status error";}console.error("Error cargando "+n,e)}}
@@ -188,18 +188,23 @@ function egresosRows(wb){let matrix=sheetMatrix(wb,["egresos"]);if(matrix===null
  if(!blocks.length)return [];let out=[];for(let bi=0;bi<blocks.length;bi++){let b=blocks[bi],end=blocks[bi+1]?.row??matrix.length;for(let ri=b.row+1;ri<end;ri++){let vals=matrix[ri]||[],detail=vals[b.detail],amount=vals[b.amount],date=vals[b.date];if(detail===null||detail===undefined||String(detail).trim()==="")continue;let d=normHeader(detail);if(d==="total"||d==="subtotal"||d.startsWith("total_"))continue;let parsed=parseMoney(amount);if(parsed===null)continue;if(date===null||date===undefined||String(date).trim()===""){if(b.month>=0)date=vals[b.month]}out.push({mes:date,detalle:String(detail).trim(),monto:parsed,dictamen:b.dictamen>=0?vals[b.dictamen]:null})}}
  return out}
 function mappedRows(rows,mapper){return (rows||[]).map(row=>{let o={};Object.entries(row).forEach(([k,v])=>o[normHeader(k)]=v);return mapper(o)}).filter(Boolean)}
-async function findMatch(table,filters){
+async function findMatch(table,filters,row=null){
  let usable=Object.entries(filters).filter(([k,v])=>v!==null&&v!==undefined&&String(v).trim()!=="");
  if(!usable.length)return {record:null,ambiguous:false};
- let q=sb.from(table).select("id");
+ let q=sb.from(table).select(table==="facturas"?"id,monto_quetzales":"id");
  for(let [k,v] of usable)q=q.eq(k,v);
- let {data,error}=await q.limit(2);if(error)throw error;
- if((data||[]).length>1)return {record:null,ambiguous:true};
- return {record:data?.[0]||null,ambiguous:false};
+ let {data,error}=await q.limit(1000);if(error)throw error;
+ let candidates=data||[];
+ if(candidates.length>1&&table==="facturas"){
+  const withoutAmount=candidates.filter(x=>x.monto_quetzales===null||x.monto_quetzales===undefined||String(x.monto_quetzales).trim()==="");
+  if(withoutAmount.length===1)return {record:withoutAmount[0],ambiguous:false};
+ }
+ if(candidates.length>1)return {record:null,ambiguous:true};
+ return {record:candidates[0]||null,ambiguous:false};
 }
 async function saveImported(table,row,matchKeys){
  let filters=Object.fromEntries(matchKeys.map(k=>[k,row[k]]));
- let found=await findMatch(table,filters);
+ let found=await findMatch(table,filters,row);
  if(found.ambiguous)return "duplicados";
  if(found.record){let changes=Object.fromEntries(Object.entries(row).filter(([k,v])=>v!==null&&v!==undefined&&String(v).trim()!==""));let {error}=await sb.from(table).update(changes).eq("id",found.record.id);if(error)throw error;return "actualizados"}
  let {error}=await sb.from(table).insert(row);if(error)throw error;return "nuevos";
@@ -238,7 +243,8 @@ async function importExcel(){
    if(monto===null)return null;
    let motivo=pick(o,["motivo"]);
    let dictamen=pick(o,["dictamen"]);
-   return {mes,empresa:String(empresa).trim(),motivo:motivo==null?null:String(motivo).trim(),monto_quetzales:monto,fecha_emision:fecha,dictamen:dictamen==null?null:String(dictamen).trim()};
+   let fechaPago=excelDate(pick(o,["fecha_pago","fecha_de_pago","fecha_cobro","fecha_de_cobro"]));
+   return {mes,empresa:String(empresa).trim(),motivo:motivo==null?null:String(motivo).trim(),monto_quetzales:monto,fecha_emision:fecha,dictamen:dictamen==null?null:String(dictamen).trim(),fecha_pago:fechaPago};
   },"facturas",r=>r.fecha_emision?["empresa","fecha_emision","motivo"]:["mes","empresa","motivo"]),report);
   // EGRESOS: soporta el bloque histórico (NOMBRE/FECHA), los bloques MES/DETALLE y los bloques con FECHA DE EMISIÓN.
   await runSheet("EGRESOS",()=>processRows("EGRESOS",["egresos"],o=>{
@@ -248,7 +254,7 @@ async function importExcel(){
    let monto=parseMoney(pick(o,["monto","monto_quetzales","monto_q","monto_en_quetzales","monto_en_q","monto_del_egreso","importe","total","valor"]));
    if(monto===null)return null;
    let dia=fecha?Number(fecha.slice(8,10)):0;
-   let dictamen=pick(o,["dictamen","estado","estado_de_pago","situacion"]);return {mes:fecha,tipo_egreso:dia===15?"15":dia===30?"30":"Otros",detalle:String(detalle).trim(),monto,dictamen:dictamen==null?null:String(dictamen).trim()};
+   let dictamen=pick(o,["dictamen","estado","estado_de_pago","situacion"]);let fechaPago=excelDate(pick(o,["fecha_pago","fecha_de_pago","fecha_real_de_pago"]));return {mes:fecha,tipo_egreso:dia===15?"15":dia===30?"30":"Otros",detalle:String(detalle).trim(),monto,dictamen:dictamen==null?null:String(dictamen).trim(),fecha_pago:fechaPago};
   },"egresos",r=>r.mes?["mes","detalle"]:["detalle","monto"]),report);
   // CHEQUES: reconoce todos los encabezados repetidos y las variantes A NOMBRE DE / Beneficiario.
   await runSheet("CHEQUES",()=>processRows("CHEQUES",["cheques","cheque"],o=>{
@@ -263,13 +269,46 @@ async function importExcel(){
   for(let n of ["Facturas","Egresos","Cheques"]){try{let m=MODULES[n],{data,error}=await sb.from(m.table).select("*");if(error)throw error;cache[n]=normalizeCrudRows(n,data||[])}catch(e){report.errors.push("Lectura de "+n+": "+e.message)}}
   if(MODULES[activeModule]&&!MODULES[activeModule].custom)filterCrud();
   let msg=`Importación finalizada. ${counts.nuevos} nuevos; ${counts.actualizados} actualizados; ${counts.duplicados} coincidencias duplicadas sin modificar; ${counts.omitidos} omitidos por no tener datos suficientes para identificarlos.`;if(Object.keys(report.processed).length)msg+=` Filas reconocidas: ${Object.entries(report.processed).map(([k,v])=>k+": "+v).join("; ")}.`;
-  if(cache.Facturas){let all=cache.Facturas;let withAmount=all.filter(r=>parseMoney(r.monto_quetzales)!==null).length;msg+=` Facturas guardadas con monto: ${withAmount}.`; }
+  if(cache.Facturas){let all=cache.Facturas;let withAmount=all.filter(r=>parseMoney(r.monto_quetzales)!==null).length;let withoutAmount=all.length-withAmount;msg+=` Facturas guardadas con monto: ${withAmount}; sin monto: ${withoutAmount}.`; }
   if(report.missing.length)msg+=` Hojas no encontradas: ${[...new Set(report.missing)].join(", ")}.`;
   if(report.empty.length)msg+=` Hojas sin filas reconocibles: ${[...new Set(report.empty)].join(", ")}.`;
   if(report.errors.length)msg+=` Errores en ${report.errors.length} operación(es): ${report.errors.slice(0,5).join(" | ")}${report.errors.length>5?" | ...":""}`;
   setStatus($("excelStatus"),msg,report.errors.length||report.missing.length?"error":"success");
  }catch(e){setStatus($("excelStatus"),"No se pudo leer el libro Excel: "+e.message,"error");console.error(e)}
  finally{btn.disabled=false}
+}
+
+/* COMPARACIÓN FINANCIERA: usa registros actuales de Supabase y fechas reales de cobro/pago. */
+let financialData={facturas:[],egresos:[],cuentas:[]},financialMonth="";
+function monthKey(v){let d=excelDate(v);return d?d.slice(0,7):""}
+function paidExpense(r){let s=String(r.dictamen||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();return /\bpagado\b|\bcancelado\b|\bliquidado\b/.test(s)}
+function monthText(k){return k?invoiceMonthLabel(k):"Sin fecha"}
+async function showFinancialComparison(){
+ const box=$("financialComparison");if(!box)return;
+ box.innerHTML='<div class="form-panel"><h3>Comparación financiera</h3><p class="file-note">Consultando facturas, cobros, egresos pagados y saldos actuales directamente desde Supabase...</p></div>';
+ try{
+  const [f,e,c]=await Promise.all([sb.from("facturas").select("*"),sb.from("egresos").select("*"),sb.from("cuentas").select("*")]);
+  if(f.error)throw new Error("Facturas: "+f.error.message);if(e.error)throw new Error("Egresos: "+e.error.message);if(c.error)throw new Error("Cuentas: "+c.error.message);
+  financialData={facturas:normalizeCrudRows("Facturas",f.data||[]),egresos:e.data||[],cuentas:c.data||[]};
+  const months=new Set();financialData.facturas.forEach(x=>{let k=monthKey(x.fecha_emision)||monthKey(x.mes);if(k)months.add(k);let p=monthKey(x.fecha_pago);if(p)months.add(p)});financialData.egresos.forEach(x=>{let k=monthKey(x.fecha_pago);if(k)months.add(k)});
+  const keys=[...months].sort();financialMonth=keys.includes(new Date().toISOString().slice(0,7))?new Date().toISOString().slice(0,7):(keys.at(-1)||"");
+  renderFinancialComparison();
+ }catch(err){box.innerHTML=`<div class="form-panel"><h3>Comparación financiera</h3><p class="status error">No se pudo cargar la comparación: ${esc(err.message)}</p><p class="file-note">Verifique que la sesión tenga permiso de lectura y que las columnas fecha_pago estén creadas en las tablas facturas y egresos.</p></div>`}
+}
+function renderFinancialComparison(){
+ const box=$("financialComparison");if(!box)return;
+ const months=new Set();financialData.facturas.forEach(x=>{let k=monthKey(x.fecha_emision)||monthKey(x.mes);if(k)months.add(k);let p=monthKey(x.fecha_pago);if(p)months.add(p)});financialData.egresos.forEach(x=>{let k=monthKey(x.fecha_pago);if(k)months.add(k)});
+ const keys=[...months].sort();const selected=financialMonth||keys.at(-1)||"";
+ const invoices=financialData.facturas,expenses=financialData.egresos,accounts=financialData.cuentas;
+ const billed=invoices.filter(x=>(monthKey(x.fecha_emision)||monthKey(x.mes))===selected).reduce((a,x)=>a+(parseMoney(x.monto_quetzales)||0),0);
+ const collected=invoices.filter(x=>facturaStatus(x)==="pagada"&&monthKey(x.fecha_pago)===selected).reduce((a,x)=>a+(parseMoney(x.monto_quetzales)||0),0);
+ const pending=invoices.filter(x=>facturaStatus(x)!=="pagada"&&(monthKey(x.fecha_emision)||monthKey(x.mes))===selected).reduce((a,x)=>a+(parseMoney(x.monto_quetzales)||0),0);
+ const paidOut=expenses.filter(x=>paidExpense(x)&&monthKey(x.fecha_pago)===selected).reduce((a,x)=>a+(parseMoney(x.monto)||0),0);
+ const net=collected-paidOut;
+ const balance=accounts.reduce((a,x)=>a+(parseMoney(x.saldo_actual)||0),0);const balanceKnown=accounts.length>0&&accounts.some(x=>parseMoney(x.saldo_actual)!==null);const balanceDisplay=balanceKnown?money(balance):"Sin datos";
+ const paidNoDate=invoices.filter(x=>facturaStatus(x)==="pagada"&&!monthKey(x.fecha_pago)).length;
+ const expenseNoDate=expenses.filter(x=>paidExpense(x)&&!monthKey(x.fecha_pago)).length;
+ box.innerHTML=`<div class="form-panel"><div class="section-head" style="margin-bottom:10px"><div><h3 style="margin:0">Comparación financiera</h3><p class="file-note">Datos consultados en vivo desde Supabase. El saldo bancario es el saldo actual registrado, no una suma calculada de facturas y egresos.</p></div><button class="btn secondary" onclick="showFinancialComparison()">ACTUALIZAR DATOS</button></div><div class="field" style="max-width:260px"><label>Mes de comparación</label><select id="financialMonthSelect" onchange="financialMonth=this.value;renderFinancialComparison()">${keys.map(k=>`<option value="${esc(k)}" ${k===selected?"selected":""}>${esc(monthText(k))}</option>`).join("")}${!keys.length?'<option value="">Sin movimientos con fecha</option>':""}</select></div><div class="summary"><div class="summary-card"><span>Saldo actual en cuentas</span><strong>${balanceDisplay}</strong></div><div class="summary-card"><span>Facturas emitidas en ${esc(monthText(selected))}</span><strong>${money(billed)}</strong></div><div class="summary-card"><span>Cobros recibidos en ${esc(monthText(selected))}</span><strong>${money(collected)}</strong></div><div class="summary-card"><span>Facturas pendientes de cobro emitidas en el mes</span><strong>${money(pending)}</strong></div><div class="summary-card"><span>Egresos pagados en ${esc(monthText(selected))}</span><strong>${money(paidOut)}</strong></div><div class="summary-card"><span>Diferencia cobros menos egresos pagados</span><strong>${money(net)}</strong></div></div><p class="file-note">Facturas marcadas como pagadas sin fecha real de cobro: ${paidNoDate}. Egresos marcados como pagados sin fecha real de pago: ${expenseNoDate}. Esos registros no se asignan a un mes hasta registrar su fecha.</p><div class="table-wrap"><table><thead><tr><th>Concepto</th><th>Cómo se calcula</th><th>Importe</th></tr></thead><tbody><tr><td>Facturación</td><td>Fecha de emisión dentro del mes seleccionado</td><td>${money(billed)}</td></tr><tr><td>Cobros</td><td>Facturas pagadas con fecha_pago dentro del mes seleccionado</td><td>${money(collected)}</td></tr><tr><td>Egresos pagados</td><td>Egresos con dictamen Pagado y fecha_pago dentro del mes seleccionado</td><td>${money(paidOut)}</td></tr><tr><td>Flujo neto del mes</td><td>Cobros menos egresos pagados</td><td>${money(net)}</td></tr><tr><td>Saldo actual en cuentas</td><td>Suma de saldo_actual de las cuentas registradas</td><td>${balanceDisplay}</td></tr></tbody></table></div></div>`;
 }
 
 /* DOCUMENTOS PDF */
