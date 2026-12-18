@@ -344,9 +344,16 @@ async function importExcel(){
  let counts={nuevos:0,actualizados:0,omitidos:0,duplicados:0};
  let report={missing:[],empty:[],errors:[],processed:{}};
  try{
-  let sessionCheck=await sb.auth.getSession();
+  // Revalidar siempre el token antes de importar. El rol admin puede estar
+  // correcto en auth.users, pero el access token del navegador conservar claims antiguos.
+  const sessionCheck=await sb.auth.getSession();
   if(sessionCheck.error)throw sessionCheck.error;
-  if(!sessionCheck.data.session?.user){const renewed=await sb.auth.refreshSession();if(renewed.error||!renewed.data.session?.user)throw new Error("La sesión de administrador expiró. Ingrese nuevamente antes de importar el Excel.");currentUser=renewed.data.session.user;currentRole=renewed.data.session.user.app_metadata?.role==="admin"?"admin":"consulta"}
+  if(!sessionCheck.data.session?.refresh_token)throw new Error("No hay una sesión válida para importar. Cierre sesión e ingrese nuevamente.");
+  const renewed=await sb.auth.refreshSession();
+  if(renewed.error||!renewed.data.session?.user)throw new Error("No se pudo renovar la sesión de administrador. Cierre sesión e ingrese nuevamente antes de importar.");
+  currentUser=renewed.data.session.user;
+  currentRole=currentUser.app_metadata?.role==="admin"?"admin":"consulta";
+  if(currentRole!=="admin")throw new Error("La sesión renovada no contiene el rol admin. Cierre sesión e ingrese nuevamente; no se modificó ningún registro.");
   if(!isAdmin())throw new Error("La cuenta activa ya no tiene permisos de administrador.");
   let wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
   const processRows=async(label,names,mapper,table,keys)=>{
