@@ -301,9 +301,14 @@ async function importExcel(){
  setStatus($("excelStatus"),"Leyendo el libro Excel...");
  let counts={nuevos:0,actualizados:0,omitidos:0,duplicados:0};
  let report={missing:[],empty:[],errors:[],processed:{}};
+ let importStage="lectura del archivo";
  try{
-  const sessionCheck=await sb.auth.getSession();if(sessionCheck.error)throw sessionCheck.error;if(!sessionCheck.data.session?.user)throw new Error("La sesión no está activa. No se cerró ni se cambió de pantalla.");if(sessionCheck.data.session.user.app_metadata?.role!=="admin")throw new Error("La sesión actual no tiene permisos de administrador.");
+  // La aplicación ya conserva al usuario autenticado en currentUser/currentRole.
+  // No volver a consultar getSession() aquí: una lectura transitoria vacía no debe
+  // interrumpir la importación ni confundirse con un cierre de sesión.
+  if(!currentUser?.id||!isAdmin())throw new Error("No se encontró el usuario administrador en la sesión de la aplicación.");
   let wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+  importStage="importación y actualización de datos";
   const processRows=async(label,names,mapper,table,keys)=>{
    let raw=label==="EGRESOS"?egresosRows(wb):sectionedSheetRows(wb,names,label);
    if(raw===null){report.missing.push(label);return}
@@ -423,7 +428,7 @@ async function importExcel(){
   if(report.empty.length)msg+=` Hojas sin filas reconocibles: ${[...new Set(report.empty)].join(", ")}.`;
   if(report.errors.length)msg+=` Errores en ${report.errors.length} operación(es): ${report.errors.slice(0,5).join(" | ")}${report.errors.length>5?" | ...":""}`;
   setStatus($("excelStatus"),msg,report.errors.length||report.missing.length?"error":"success");
- }catch(e){setStatus($("excelStatus"),"No se pudo leer el libro Excel: "+e.message,"error");console.error(e)}
+ }catch(e){setStatus($("excelStatus"),(importStage==="lectura del archivo"?"No se pudo leer el libro Excel: ":"No se pudo completar la importación: ")+e.message,"error");console.error(e)}
  finally{btn.disabled=false;importInProgress=false}
 }
 
