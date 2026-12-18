@@ -103,7 +103,28 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();let b=e.su
 $("forgotLink").onclick=()=>{$("loginPanel").classList.add("hidden");$("forgotPanel").classList.remove("hidden");if($("email").value.includes("@"))$("recoveryEmail").value=$("email").value};
 $("backLogin").onclick=showLogin;
 $("forgotForm").addEventListener("submit",async e=>{e.preventDefault();let b=e.submitter;b.disabled=true;$("forgotMessage").textContent="Enviando...";try{let {error}=await sb.auth.resetPasswordForEmail($("recoveryEmail").value.trim(),{redirectTo:SITE_URL});if(error)throw error;$("forgotMessage").className="message success";$("forgotMessage").textContent="Solicitud procesada. Revise su correo y la carpeta de no deseado."}catch(err){$("forgotMessage").textContent="No se pudo enviar el enlace: "+err.message}finally{b.disabled=false}});
-sb.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){recoveryMode=true;$("loginScreen").style.display="flex";$("app").style.display="none";$("loginPanel").classList.add("hidden");$("forgotPanel").classList.add("hidden");$("passwordPanel").classList.remove("hidden")}if(event==="SIGNED_OUT"){if(importInProgress){Promise.resolve().then(async()=>{try{const {data}=await sb.auth.getSession();if(data.session?.user){currentUser=data.session.user;currentRole=data.session.user.app_metadata?.role==="admin"?"admin":"consulta";return}}catch(err){console.warn("No se pudo comprobar la sesión durante la importación",err)}const status=$("excelStatus");if(status)setStatus(status,"La sesión requiere revalidación. La pantalla se mantiene abierta para evitar interrumpir la importación; vuelva a iniciar sesión si la operación no puede continuar.","error")});return}currentUser=null;currentRole="consulta";showLogin()}});
+sb.auth.onAuthStateChange((event)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  recoveryMode=true;
+  $("loginScreen").style.display="flex";
+  $("app").style.display="none";
+  $("loginPanel").classList.add("hidden");
+  $("forgotPanel").classList.add("hidden");
+  $("passwordPanel").classList.remove("hidden");
+ }
+ if(event==="SIGNED_OUT"){
+  // Durante la importación no cambiar de pantalla ni volver al menú de inicio.
+  // La importación mostrará el error de sesión en el propio panel si ya no puede continuar.
+  if(importInProgress){
+   const status=$("excelStatus");
+   if(status)setStatus(status,"La sesión se está revalidando. La pantalla y el módulo actual permanecerán abiertos durante la importación.","error");
+   return;
+  }
+  currentUser=null;
+  currentRole="consulta";
+  showLogin();
+ }
+});
 $("passwordForm").addEventListener("submit",async e=>{e.preventDefault();if(!recoveryMode)return;let p=$("newPassword").value;if(p!==$("confirmPassword").value){$("passwordMessage").textContent="Las contraseñas no coinciden.";return}let b=e.submitter;b.disabled=true;try{let {error}=await sb.auth.updateUser({password:p});if(error)throw error;await sb.auth.signOut({scope:"local"});recoveryMode=false;showLogin();$("loginMessage").className="message success";$("loginMessage").textContent="Contraseña actualizada. Ya puede ingresar."}catch(err){$("passwordMessage").textContent="No se pudo actualizar: "+err.message}finally{b.disabled=false}});
 async function initialize(){try{let {data,error}=await sb.auth.getSession();if(error)throw error;if(data.session?.user)showApp(data.session.user,data.session.user.email||"");else showLogin()}catch(e){showLogin();$("loginMessage").textContent="No se pudo verificar la sesión. Recargue la página.";console.error(e)}}
 initialize();setLogo();
@@ -315,6 +336,7 @@ async function importExcel(){
  if(!isAdmin())return;
  if(importInProgress)return;
  importInProgress=true;
+ const importModule=activeModule;
  let file=$("excelFile")?.files?.[0];
  if(!file){importInProgress=false;setStatus($("excelStatus"),"Seleccione el archivo Excel desde su dispositivo.","error");return}
  let btn=$("importBtn");btn.disabled=true;
@@ -381,7 +403,8 @@ async function importExcel(){
   },report);
   // Actualiza en pantalla únicamente los módulos procesados.
   for(let n of ["Facturas","Egresos","Cheques","Saldo en cuentas"]){try{let m=MODULES[n],{data,error}=await sb.from(m.table).select("*");if(error)throw error;cache[n]=normalizeCrudRows(n,data||[]);if(n==="Saldo en cuentas")financialData.cuentas=data||[]}catch(e){report.errors.push("Lectura de "+n+": "+e.message)}}
-  if(MODULES[activeModule]&&!MODULES[activeModule].custom)filterCrud();
+  // Actualiza la tabla del módulo abierto sin navegar a Inicio ni reconstruir la pantalla.
+  if(activeModule===importModule&&MODULES[activeModule]&&!MODULES[activeModule].custom)filterCrud();
   let msg=`Importación finalizada. ${counts.nuevos} nuevos; ${counts.actualizados} actualizados; ${counts.duplicados} coincidencias duplicadas sin modificar; ${counts.omitidos} omitidos por no tener datos suficientes para identificarlos.`;if(Object.keys(report.processed).length)msg+=` Filas reconocidas: ${Object.entries(report.processed).map(([k,v])=>k+": "+v).join("; ")}.`;
   if(cache.Facturas){let all=cache.Facturas;let withAmount=all.filter(r=>invoiceAmount(r)!==null).length;let withoutAmount=all.length-withAmount;msg+=` Facturas guardadas con monto: ${withAmount}; sin monto: ${withoutAmount}.`; }
   if(report.missing.length)msg+=` Hojas no encontradas: ${[...new Set(report.missing)].join(", ")}.`;
@@ -389,7 +412,7 @@ async function importExcel(){
   if(report.errors.length)msg+=` Errores en ${report.errors.length} operación(es): ${report.errors.slice(0,5).join(" | ")}${report.errors.length>5?" | ...":""}`;
   setStatus($("excelStatus"),msg,report.errors.length||report.missing.length?"error":"success");
  }catch(e){setStatus($("excelStatus"),"No se pudo leer el libro Excel: "+e.message,"error");console.error(e)}
- finally{btn.disabled=false;importInProgress=false}
+ finally{if(btn)btn.disabled=false;importInProgress=false}
 }
 
 /* COMPARACIÓN FINANCIERA: usa registros actuales de Supabase y fechas reales de cobro/pago. */
