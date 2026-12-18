@@ -125,7 +125,7 @@ function monthLabelFromDate(v){let d=excelDate(v);if(!d)return "—";let [y,m]=d
 function egresoMonthKey(r){let d=excelDate(r.mes);return d?d.slice(0,7):"sin-mes"}
 function setExpenseMonth(k){selectedExpenseMonth=k;filterCrud()}
 function backExpenseMonths(){selectedExpenseMonth=null;filterCrud()}
-function renderEgresosGroups(rows){let m=MODULES.Egresos,groups={};rows.forEach(r=>{let k=egresoMonthKey(r);(groups[k]??=[]).push(r)});let keys=Object.keys(groups).sort((a,b)=>a==="sin-mes"?1:b==="sin-mes"?-1:b.localeCompare(a));if(!selectedExpenseMonth){let html=keys.map(k=>{let a=groups[k],total=a.reduce((sum,r)=>sum+(parseMoney(r.monto)??0),0);return `<button class="expense-month-card" onclick="setExpenseMonth('${esc(k)}')"><strong>${esc(invoiceMonthLabel(k))}</strong><span>${a.length} egreso(s)</span><span class="month-count">${money(total)}</span></button>`}).join("");$("moduleTable").innerHTML=html?`<div class="expense-month-grid">${html}</div>`:'<div class="empty">No hay egresos para mostrar.</div>';return}let a=[...(groups[selectedExpenseMonth]||[])].sort((x,y)=>(excelDate(y.mes)||"").localeCompare(excelDate(x.mes)||""));let table=a.length?`<div class="table-wrap"><table><thead><tr>${m.fields.map(f=>`<th>${esc(f[1])}</th>`).join("")}${isAdmin()?"<th>Acciones</th>":""}</tr></thead><tbody>${a.map(r=>`<tr>${m.fields.map(f=>`<td>${f[2]==="month"?monthLabelFromDate(r[f[0]]):f[0]==="dictamen"?`<span class="invoice-state ${String(r.dictamen||"").toLowerCase()==="pagado"?"paid":"pending"}">${esc(r.dictamen||"Pendiente de pagar")}</span>`:f[2]==="date"?dateFmt(r[f[0]]):f[2]==="number"?money(f[0]==="monto_quetzales"?invoiceAmount(r):r[f[0]]):esc(r[f[0]]??"—")}</td>`).join("")}${isAdmin()?`<td><div class="actions"><button class="btn secondary" onclick="editRecord('Egresos','${esc(r.id)}')">EDITAR</button><button class="btn danger" onclick="deleteRecord('Egresos','${esc(r.id)}')">ELIMINAR</button></div></td>`:""}</tr>`).join("")}</tbody></table></div>`:'<div class="empty">No hay egresos en este mes.</div>';$ ("moduleTable").innerHTML=`<button class="btn secondary invoice-back" onclick="backExpenseMonths()">← VOLVER A LOS MESES</button><h3 style="font-size:15px;color:var(--blue);margin:10px 0;text-transform:capitalize">${esc(invoiceMonthLabel(selectedExpenseMonth))}</h3>${table}`}
+function renderEgresosGroups(rows){let m=MODULES.Egresos,groups={};rows.forEach(r=>{let k=egresoMonthKey(r);(groups[k]??=[]).push(r)});let keys=Object.keys(groups).sort((a,b)=>a==="sin-mes"?1:b==="sin-mes"?-1:b.localeCompare(a));if(!selectedExpenseMonth){let html=keys.map(k=>{let a=groups[k],total=a.reduce((sum,r)=>sum+(parseMoney(r.monto)??0),0);return `<button class="expense-month-card" onclick="setExpenseMonth('${esc(k)}')"><strong>${esc(invoiceMonthLabel(k))}</strong><span>${a.length} egreso(s)</span><span class="month-count">${money(total)}</span></button>`}).join("");$("moduleTable").innerHTML=html?`<div class="expense-month-grid">${html}</div>`:'<div class="empty">No hay egresos para mostrar.</div>';return}let a=[...(groups[selectedExpenseMonth]||[])].sort((x,y)=>(excelDate(y.mes)||"").localeCompare(excelDate(x.mes)||""));let visibleFields=m.fields.filter(f=>!(f[0]==="mes"&&f[2]==="date"));let table=a.length?`<div class="table-wrap"><table><thead><tr>${visibleFields.map(f=>`<th>${esc(f[1])}</th>`).join("")}${isAdmin()?"<th>Acciones</th>":""}</tr></thead><tbody>${a.map(r=>`<tr>${visibleFields.map(f=>`<td>${f[2]==="month"?monthLabelFromDate(r[f[0]]):f[0]==="dictamen"?`<span class="invoice-state ${String(r.dictamen||"").toLowerCase()==="pagado"?"paid":"pending"}">${esc(r.dictamen||"Pendiente de pagar")}</span>`:f[2]==="date"?dateFmt(r[f[0]]):f[2]==="number"?money(f[0]==="monto_quetzales"?invoiceAmount(r):r[f[0]]):esc(r[f[0]]??"—")}</td>`).join("")}${isAdmin()?`<td><div class="actions"><button class="btn secondary" onclick="editRecord('Egresos','${esc(r.id)}')">EDITAR</button><button class="btn danger" onclick="deleteRecord('Egresos','${esc(r.id)}')">ELIMINAR</button></div></td>`:""}</tr>`).join("")}</tbody></table></div>`:'<div class="empty">No hay egresos en este mes.</div>';$ ("moduleTable").innerHTML=`<button class="btn secondary invoice-back" onclick="backExpenseMonths()">← VOLVER A LOS MESES</button><h3 style="font-size:15px;color:var(--blue);margin:10px 0;text-transform:capitalize">${esc(invoiceMonthLabel(selectedExpenseMonth))}</h3>${table}`}
 function displayFieldValue(r,f){if(f[2]==="month")return monthLabelFromDate(r.fecha);return f[2]==="date"?dateFmt(r[f[0]]):f[2]==="number"?money(f[0]==="monto_quetzales"?invoiceAmount(r):r[f[0]]):esc(r[f[0]]??"—")}
 function setInvoiceMonth(key){selectedInvoiceMonth=key;invoiceTab="todas";filterCrud()}
 function backInvoiceMonths(){selectedInvoiceMonth=null;filterCrud()}
@@ -356,18 +356,25 @@ async function importExcel(){
     }catch(e){report.errors.push("CLIENTES ("+empresa+"): "+e.message);console.error(e)}
    }
   },report);
-  // FACTURAS: lee cada bloque mensual, incluso los encabezados repetidos y los nombres nuevos de columnas.
-  await runSheet("FACTURAS",()=>processRows("FACTURAS",["facturas"],o=>{
-   let empresa=pick(o,["empresa"]);if(!empresa)return null;
-   let fecha=excelDate(pick(o,["fecha_emision","fecha_de_emision","fecha"]));
-   let mes=fecha?fecha.slice(0,7)+"-01":excelDate(pick(o,["mes","periodo","section_month"]));
-   let monto=parseMoney(pick(o,["monto_quetzales","monto_q","monto_queztales","monto_q_","monto","monto_en_quetzales","monto_en_q","monto_en_quetzales_q","monto_factura","monto_factura_q","valor_factura","total","valor","importe"]));
-   if(monto===null)return null;
-   let motivo=pick(o,["motivo"]);
-   let dictamen=pick(o,["dictamen"]);
-   let fechaPago=realPaidDate(pick(o,["fecha_real_de_pago","fecha_pago","fecha_de_pago","fecha_cobro","fecha_de_cobro"]),dictamen);
-   return {mes,empresa:String(empresa).trim(),motivo:motivo==null?null:String(motivo).trim(),monto_quetzales:monto,fecha_emision:fecha,dictamen:dictamen==null?null:String(dictamen).trim(),fecha_pago:fechaPago};
-  },"facturas",r=>r.fecha_emision?["empresa","fecha_emision","motivo"]:["mes","empresa","motivo"]),report);
+  // FACTURAS: usa el emparejamiento específico por empresa, fecha, motivo, monto y estado.
+  // Esto evita que varias facturas de la misma empresa/fecha/motivo sobrescriban siempre el mismo registro.
+  await runSheet("FACTURAS",async()=>{
+   const raw=sectionedSheetRows(wb,["facturas"],"FACTURAS");
+   if(raw===null){report.missing.push("FACTURAS");return;}
+   const rows=mappedRows(raw,o=>{
+    const empresa=pick(o,["empresa"]);if(!empresa)return null;
+    const fecha=excelDate(pick(o,["fecha_emision","fecha_de_emision","fecha"]));
+    const mes=fecha?fecha.slice(0,7)+"-01":excelDate(pick(o,["mes","periodo","section_month"]));
+    const monto=parseMoney(pick(o,["monto_quetzales","monto_q","monto_queztales","monto_q_","monto","monto_en_quetzales","monto_en_q","monto_en_quetzales_q","monto_factura","monto_factura_q","valor_factura","total","valor","importe"]));
+    if(monto===null)return null;
+    const motivo=pick(o,["motivo"]),dictamen=pick(o,["dictamen"]);
+    const fechaPago=realPaidDate(pick(o,["fecha_real_de_pago","fecha_pago","fecha_de_pago","fecha_cobro","fecha_de_cobro"]),dictamen);
+    return {mes,empresa:String(empresa).trim(),motivo:motivo==null?null:String(motivo).trim(),monto_quetzales:monto,fecha_emision:fecha,dictamen:dictamen==null?null:String(dictamen).trim(),fecha_pago:fechaPago};
+   });
+   report.processed.FACTURAS=rows.length;
+   if(!rows.length){report.empty.push("FACTURAS");return;}
+   await importInvoiceRows(rows,counts,report);
+  },report);
   // EGRESOS: soporta el bloque histórico (NOMBRE/FECHA), los bloques MES/DETALLE y los bloques con FECHA DE EMISIÓN.
   await runSheet("EGRESOS",()=>processRows("EGRESOS",["egresos"],o=>{
    let detalle=pick(o,["detalle","descripcion","concepto","nombre","descripcion_del_egreso","detalle_del_egreso"]);if(!detalle)return null;
@@ -393,8 +400,22 @@ async function importExcel(){
    report.processed["SALDO EN CUENTAS"]=raw.length;if(!raw.length){report.empty.push("SALDO EN CUENTAS");return}
    for(const row of raw){try{addCount(counts,await saveSaldoCuenta(row))}catch(e){report.errors.push("SALDO EN CUENTAS ("+row.nombre_cuenta+"): "+e.message)}}
   },report);
-  // Actualiza en pantalla únicamente los módulos procesados.
-  for(let n of ["Facturas","Egresos","Cheques","Saldo en cuentas"]){try{let m=MODULES[n],{data,error}=await sb.from(m.table).select("*");if(error)throw error;cache[n]=normalizeCrudRows(n,data||[]);if(n==="Saldo en cuentas")financialData.cuentas=data||[]}catch(e){report.errors.push("Lectura de "+n+": "+e.message)}}
+  // Recarga los datos de todos los módulos desde Supabase sin cerrar ni reiniciar la sesión.
+  // Así, al terminar la importación, las vistas no conservan cachés anteriores.
+  for(const n of Object.keys(MODULES)){
+   const m=MODULES[n];
+   if(m.custom==="documents"||m.custom==="clientes")continue;
+   try{
+    const {data,error}=await sb.from(m.table).select("*");
+    if(error)throw error;
+    cache[n]=normalizeCrudRows(n,data||[]);
+    if(n==="Saldo en cuentas")financialData.cuentas=data||[];
+   }catch(e){report.errors.push("Lectura de "+n+": "+e.message)}
+  }
+  // Confirmar que la sesión sigue activa; no ejecutar signOut ni mostrar la pantalla de acceso.
+  const finalSession=await sb.auth.getSession();
+  if(finalSession.error)report.errors.push("Verificación de sesión: "+finalSession.error.message);
+  else if(!finalSession.data.session?.user)report.errors.push("La sesión dejó de estar disponible durante la importación. Los cambios guardados permanecen en Supabase.");
   showHome();
   let msg=`Importación finalizada. ${counts.nuevos} nuevos; ${counts.actualizados} actualizados; ${counts.duplicados} coincidencias duplicadas sin modificar; ${counts.omitidos} omitidos por no tener datos suficientes para identificarlos.`;if(Object.keys(report.processed).length)msg+=` Filas reconocidas: ${Object.entries(report.processed).map(([k,v])=>k+": "+v).join("; ")}.`;if(report.invoiceDuplicatesCollapsed)msg+=` ${report.invoiceDuplicatesCollapsed} filas repetidas de Facturas se consolidaron sin crear registros adicionales.`;
   if(cache.Facturas){let all=cache.Facturas;let withAmount=all.filter(r=>invoiceAmount(r)!==null).length;let withoutAmount=all.length-withAmount;msg+=` Facturas guardadas con monto: ${withAmount}; sin monto: ${withoutAmount}.`; }
