@@ -11,7 +11,6 @@
 <title>SIPSA | Sistema Empresarial</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#101827;--blue:#173b63;--blue2:#245786;--bg:#f1f4f8;--line:#e3e9f0;--muted:#718096;--green:#21804a;--red:#a83232}
@@ -58,7 +57,7 @@
 </div></div>
 <div id="app"><aside class="sidebar" id="sidebar"><div class="sidebar-logo" id="sideLogo"><h2>SIPSA</h2><p>SISTEMA EMPRESARIAL</p></div><div class="menu-title">MENÚ PRINCIPAL</div><nav class="menu" id="menu"></nav></aside>
 <main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:11px"><button class="mobile-menu" onclick="toggleMenu()">☰</button><h2>Sistema Empresarial SIPSA</h2></div><div class="user-info" id="userInfo"></div></header>
-<div class="content"><section id="homeView"><div class="welcome"><h1>Bienvenido a SIPSA</h1><p>Panel de control del sistema empresarial.</p><div class="welcome-actions"><button class="btn" id="generateExcelBtn" onclick="generateExcel()">⬇ GENERAR EXCEL</button></div></div><div class="cards" id="homeCards"></div></section>
+<div class="content"><section id="homeView"><div class="welcome"><h1>Bienvenido a SIPSA</h1><p>Panel de control del sistema empresarial.</p><div class="welcome-actions" id="homeImportActions"></div><div id="excelArea"></div></div><div class="cards" id="homeCards"></div></section>
 <section class="section-view" id="sectionView"><div class="section-head"><h2 id="sectionTitle"></h2><button class="btn secondary" onclick="showHome()">← VOLVER AL MENÚ PRINCIPAL</button></div><div id="moduleContent"></div></section><div class="footer">SIPSA | Sistema Empresarial</div></div></main></div>
 <script>
 const SUPABASE_URL="https://dqlyhjstzybpmuepwbup.supabase.co";
@@ -89,52 +88,8 @@ function setStatus(el,msg,type=""){el.textContent=msg;el.className="status "+typ
 const isAdmin=()=>currentRole==="admin";
 function alias(v){let x=v.trim().toLowerCase();return({"usuario1":"servidor1@sipsapoligrafia.com","usuario 1":"servidor1@sipsapoligrafia.com","usuario uno":"servidor1@sipsapoligrafia.com","usuario2":"servidor2@sipsapoligrafia.com","usuario 2":"servidor2@sipsapoligrafia.com","usuario dos":"servidor2@sipsapoligrafia.com"})[x]||x}
 function setLogo(){let img=`<img src="${esc(LOGO_URL)}" alt="Logo SIPSA">`;$("loginLogo").innerHTML=img+"<p>SISTEMA EMPRESARIAL</p>";$("sideLogo").innerHTML=img+"<p>SISTEMA EMPRESARIAL</p>"}
-async function generateExcel(){
- const btn=$("generateExcelBtn");
- if(!btn||!sb||!window.ExcelJS){alert("No se pudo iniciar la exportación. Recargue SIPSA e inténtelo nuevamente.");return;}
- if(btn.disabled)return;
- btn.disabled=true;const original=btn.textContent;btn.textContent="GENERANDO EXCEL...";
- try{
-  const definitions=[
-   {table:"clientes",name:"Clientes",headers:[["empresa","Empresa"]],widths:[36]},
-   {table:"facturas",name:"Facturas",headers:[["mes","Mes"],["empresa","Empresa"],["motivo","Motivo"],["monto_quetzales","Monto (Q)"],["fecha_emision","Fecha de emisión"],["dictamen","Dictamen"]],widths:[18,30,42,20,21,27],money:["monto_quetzales"],dates:["mes","fecha_emision"]},
-   {table:"egresos",name:"Egresos",headers:[["mes","Fecha de emisión"],["tipo_egreso","Tipo de egreso"],["detalle","Detalle"],["monto","Monto (Q)"],["dictamen","Dictamen"],["fecha_pago","Fecha real de pago"]],widths:[21,22,46,20,25,22],money:["monto"],dates:["mes","fecha_pago"]},
-   {table:"cheques",name:"Cheques",headers:[["fecha","Fecha"],["numero","Número de cheque"],["beneficiario","Beneficiario"],["concepto","Motivo"],["monto","Monto (Q)"]],widths:[20,22,34,44,20],money:["monto"],dates:["fecha"]},
-   {table:"cuentas",name:"Saldo en cuentas",headers:[["nombre_cuenta","Tipo / No. de cuenta"],["banco","Banco"],["saldo_actual","Saldo actual (Q)"]],widths:[34,34,24],money:["saldo_actual"]},
-   {table:"documentos",name:"Documentos",headers:[["nombre","Nombre del documento"],["descripcion","Descripción"],["ruta_archivo","Ubicación del archivo"],["created_at","Fecha de registro"]],widths:[36,48,58,24],dates:["created_at"]}
-  ];
-  const wb=new ExcelJS.Workbook();wb.creator="SIPSA";wb.lastModifiedBy="SIPSA";wb.subject="Exportación de información registrada en SIPSA";wb.title="SIPSA - Sistema Empresarial";wb.created=new Date();wb.modified=new Date();
-  const navy="17365D",gold="FFC000",green="70AD47",white="FFFFFF",line="9EADBC",pale="F4F7FA";
-  for(const def of definitions){
-   const rows=[];let offset=0,pageSize=1000;
-   while(true){const {data,error}=await sb.from(def.table).select("*").range(offset,offset+pageSize-1);if(error)throw new Error("No se pudo consultar "+def.name+": "+error.message);const batch=Array.isArray(data)?data:[];rows.push(...batch);if(batch.length<pageSize)break;offset+=pageSize;}
-   const headers=def.headers.filter(([key])=>rows.length===0||rows.some(row=>Object.prototype.hasOwnProperty.call(row,key)));
-   const ws=wb.addWorksheet(def.name,{views:[{state:"frozen",ySplit:4,showGridLines:false}]});
-   ws.columns=headers.map(([key,label],i)=>({header:label,key,width:def.widths[i]||22}));
-   const lastCol=Math.max(1,headers.length);
-   ws.mergeCells(1,1,1,lastCol);ws.getCell(1,1).value="SIPSA | SISTEMA EMPRESARIAL";
-   ws.mergeCells(2,1,2,lastCol);ws.getCell(2,1).value=def.name.toUpperCase();
-   ws.mergeCells(3,1,3,lastCol);ws.getCell(3,1).value="REPORTE GENERADO: "+new Date().toLocaleString("es-GT");
-   ws.getRow(1).height=30;ws.getRow(2).height=26;ws.getRow(3).height=21;ws.getRow(4).height=29;
-   const title=ws.getCell(1,1);title.font={name:"Arial",size:16,bold:true,color:{argb:white}};title.fill={type:"pattern",pattern:"solid",fgColor:{argb:navy}};title.alignment={horizontal:"center",vertical:"middle"};
-   const subtitle=ws.getCell(2,1);subtitle.font={name:"Arial",size:13,bold:true,color:{argb:navy}};subtitle.fill={type:"pattern",pattern:"solid",fgColor:{argb:"D9EAD3"}};subtitle.alignment={horizontal:"center",vertical:"middle"};
-   const generated=ws.getCell(3,1);generated.font={name:"Arial",size:10,italic:true,color:{argb:"526174"}};generated.alignment={horizontal:"center",vertical:"middle"};
-   headers.forEach(([key,label],i)=>{const c=ws.getCell(4,i+1);c.value=label;c.font={name:"Arial",size:11,bold:true,color:{argb:"202A35"}};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:gold}};c.alignment={horizontal:"center",vertical:"middle",wrapText:true};c.border={top:{style:"medium",color:{argb:navy}},bottom:{style:"medium",color:{argb:navy}},left:{style:"thin",color:{argb:navy}},right:{style:"thin",color:{argb:navy}}};});
-   if(rows.length){for(const record of rows){const values=headers.map(([key])=>{let value=record[key];if(value===undefined||value===null)return null;if((def.money||[]).includes(key)){const n=typeof value==="number"?value:parseMoney(value);return n===null?value:n;}if((def.dates||[]).includes(key)){const iso=excelDate(value);if(iso){const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d,12)}}return value;});ws.addRow(values);}}
-   else{ws.addRow(["Sin registros"]);}
-   for(let r=5;r<=ws.rowCount;r++){
-    const row=ws.getRow(r);row.height=24;
-    row.eachCell({includeEmpty:true},(cell,col)=>{const key=headers[col-1]?.[0];cell.font={name:"Arial",size:10,color:{argb:"263445"}};cell.alignment={horizontal:"center",vertical:"middle",wrapText:true};cell.border={top:{style:"thin",color:{argb:line}},bottom:{style:"thin",color:{argb:line}},left:{style:"thin",color:{argb:line}},right:{style:"thin",color:{argb:line}}};if((r-5)%2===1)cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:pale}};if((def.money||[]).includes(key)&&typeof cell.value==="number")cell.numFmt='"Q" #,##0.00';if((def.dates||[]).includes(key)&&cell.value instanceof Date)cell.numFmt="dd/mm/yyyy";if(key==="dictamen"){const status=String(cell.value||"").toLowerCase();if(status.includes("anulad")){cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:"00B0F0"}};cell.font={name:"Arial",size:10,bold:true,color:{argb:"17365D"}};}else if(status.includes("pagad")||status.includes("cancelad")){cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFF00"}};cell.font={name:"Arial",size:10,bold:true,color:{argb:"202A35"}};}}});
-   }
-   if(headers.length&&rows.length)ws.autoFilter={from:{row:4,column:1},to:{row:Math.max(4,ws.rowCount),column:headers.length}};
-   ws.pageSetup={orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:ws.PAPER_LETTER};ws.pageMargins={left:0.25,right:0.25,top:0.5,bottom:0.5,header:0.2,footer:0.2};
-   ws.headerFooter={oddFooter:"&C SIPSA | Página &P de &N"};
-  }
-  const buffer=await wb.xlsx.writeBuffer();const blob=new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="SIPSA_Reporte_"+new Date().toISOString().slice(0,10).replace(/-/g,"") +".xlsx";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
- }catch(err){alert("No se pudo generar el Excel. "+(err?.message||err));console.error("Exportación SIPSA:",err)}
- finally{btn.disabled=false;btn.textContent=original;}
-}
-function renderNavigation(){$("menu").innerHTML=Object.entries(MODULES).map(([n,m])=>`<button data-module="${esc(n)}" onclick="openModule('${esc(n)}')">${m.icon} ${esc(n)}</button>`).join("")+`<button class="logout-btn" onclick="logout()">↪ Cerrar sesión</button>`;$("homeCards").innerHTML=Object.entries(MODULES).map(([n,m])=>`<div class="module-card" onclick="openModule('${esc(n)}')"><div class="module-icon">${m.icon}</div><h3>${esc(n)}</h3><p>${esc(m.desc)}</p></div>`).join("")}
+
+function renderNavigation(){$("homeImportActions").innerHTML=isAdmin()?`<button class="btn" onclick="excelPanel()">⬆ IMPORTAR / ACTUALIZAR EXCEL</button>`:"";$("menu").innerHTML=Object.entries(MODULES).map(([n,m])=>`<button data-module="${esc(n)}" onclick="openModule('${esc(n)}')">${m.icon} ${esc(n)}</button>`).join("")+`<button class="logout-btn" onclick="logout()">↪ Cerrar sesión</button>`;$("homeCards").innerHTML=Object.entries(MODULES).map(([n,m])=>`<div class="module-card" onclick="openModule('${esc(n)}')"><div class="module-icon">${m.icon}</div><h3>${esc(n)}</h3><p>${esc(m.desc)}</p></div>`).join("")}
 function setActive(n){document.querySelectorAll("#menu button[data-module]").forEach(b=>b.classList.toggle("active",b.dataset.module===n))}
 function showHome(){activeModule="";$("homeView").style.display="block";$("sectionView").style.display="none";setActive("");closeMenu()}
 function openModule(n){if(!MODULES[n])return;$("sectionView").classList.toggle("expenses-clean",n==="Egresos");if(n!=="Egresos")selectedExpenseMonth=null;if(n!=="Facturas")selectedInvoiceMonth=null;if(n!=="Cheques")selectedChequeMonth=null;activeModule=n;$("homeView").style.display="none";$("sectionView").style.display="block";$("sectionTitle").textContent=n;setActive(n);closeMenu();if(MODULES[n].custom==="documents")renderDocuments();else if(MODULES[n].custom==="clientes")renderClientes();else renderCrud(n)}
@@ -152,7 +107,7 @@ initialize();setLogo();
 
 /* CRUD */
 function fieldControl(f,val=""){let[k,l,t,req]=f;if(k==="monto_quetzales")req=true;let control=t==="select"?`<select name="${esc(k)}" ${req?"required":""}><option value="">Seleccionar estado</option><option value="Pendiente de pagar" ${(!val||String(val).toLowerCase()==="pendiente de pagar")?"selected":""}>Pendiente de pagar</option><option value="Pagado" ${String(val||"").toLowerCase()==="pagado"?"selected":""}>Pagado</option></select>`:`<input name="${esc(k)}" type="${t==="number"?"number":t}" ${t==="number"?'step="0.01"':''} value="${esc(val??"")}" ${req?"required":""}>`;return `<div class="field"><label>${esc(l)}${req?" *":""}</label>${control}</div>`}
-function renderCrud(n){let m=MODULES[n];$("moduleContent").innerHTML=`<div class="toolbar"><input id="moduleSearch" type="search" placeholder="Buscar ${esc(n.toLowerCase())}..." oninput="filterCrud()"><button class="btn secondary" onclick="loadCrud('${esc(n)}')">ACTUALIZAR</button>${isAdmin()?`<button class="btn" onclick="newRecord('${esc(n)}')">+ AGREGAR</button>`:""}${["Facturas","Egresos","Cheques","Saldo en cuentas"].includes(n)&&isAdmin()?`<button class="btn" onclick="excelPanel()">CARGAR / ACTUALIZAR EXCEL</button>`:""}${n==="Facturas"?`<button class="btn" onclick="showFinancialComparison()">COMPARACIÓN FINANCIERA</button>`:""}</div><div id="excelArea"></div><div id="financialComparison"></div><div id="moduleFormArea"></div><div id="moduleStatus" class="status"></div><div id="moduleSummary" class="summary"></div><div id="moduleTable"></div>`;loadCrud(n)}
+function renderCrud(n){let m=MODULES[n];$("moduleContent").innerHTML=`<div class="toolbar"><input id="moduleSearch" type="search" placeholder="Buscar ${esc(n.toLowerCase())}..." oninput="filterCrud()"><button class="btn secondary" onclick="loadCrud('${esc(n)}')">ACTUALIZAR</button>${isAdmin()?`<button class="btn" onclick="newRecord('${esc(n)}')">+ AGREGAR</button>`:""}${n==="Facturas"?`<button class="btn" onclick="showFinancialComparison()">COMPARACIÓN FINANCIERA</button>`:""}</div><div id="financialComparison"></div><div id="moduleFormArea"></div><div id="moduleStatus" class="status"></div><div id="moduleSummary" class="summary"></div><div id="moduleTable"></div>`;loadCrud(n)}
 function firstPresent(r,keys){for(const k of keys){const v=r?.[k];if(v!==null&&v!==undefined&&String(v).trim()!=="")return v}return null}
 function normalizeCrudRows(n,rows){let normalized=(rows||[]).map(r=>{const x={...r};if(n==="Facturas"){x.monto_quetzales=invoiceAmount(r)}if(n==="Cheques"){x.beneficiario=firstPresent(r,["beneficiario","nombre_beneficiario","beneficiario_nombre","nombre_del_beneficiario","beneficiario_del_cheque","nombre_a_quien_fue_dirigido_el_cheque","nombre_a_favor_de","nombre_a_favor_del_beneficiario","nombre_del_beneficiario_del_cheque","nombre_beneficiario_cheque","beneficiario_cheque","a_favor_de","a_nombre_de","a_nombre_del_beneficiario","paguese_a","girado_a","destinatario","nombre"])}return x});return normalized;}
 async function loadCrud(n){let m=MODULES[n];if(!m)return;let target=$("moduleTable");if(target)target.innerHTML='<div class="empty">Cargando información...</div>';try{let {data,error}=await sb.from(m.table).select("*");if(error)throw error;cache[n]=normalizeCrudRows(n,data||[]);if(activeModule===n)filterCrud()}catch(e){if(activeModule===n){$("moduleTable").innerHTML='<div class="empty">No fue posible consultar los registros.</div>';$("moduleStatus").textContent="Error al consultar "+m.table+": "+e.message;$("moduleStatus").className="status error";}console.error("Error cargando "+n,e)}}
@@ -222,7 +177,7 @@ function newContact(cid,c=null){if(!isAdmin())return;let fs=[["area","Área"],["
 function editContact(c){newContact(c.cliente_id,c)}async function deleteContact(id,cid){if(!isAdmin()||!confirm("¿Eliminar contacto?"))return;let {error}=await sb.from("contactos_clientes").delete().eq("id",id);if(error)alert(error.message);else showContacts(cid)}
 
 /* IMPORTACIÓN DE FACTURAS, EGRESOS Y CHEQUES */
-function excelPanel(){if(!isAdmin())return;$("excelArea").innerHTML=`<div class="form-panel"><h3>Importar / actualizar libro Excel</h3><div class="field"><label>Seleccione el archivo Excel (.xlsx o .xls)</label><input id="excelFile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></div><p class="file-note">Se procesan las hojas FACTURAS, EGRESOS, CHEQUES y SALDO EN CUENTAS. La importación compara registros y no elimina información de Supabase. </p><div class="form-actions"><button class="btn" id="importBtn" onclick="importExcel()">IMPORTAR / ACTUALIZAR</button><button class="btn secondary" onclick="$('excelArea').innerHTML=''">CERRAR</button></div><div id="excelStatus" class="status"></div></div>`}
+function excelPanel(){if(!isAdmin())return;$("excelArea").innerHTML=`<div class="form-panel"><h3>Importar / actualizar libro Excel</h3><div class="field"><label>Seleccione el archivo Excel (.xlsx o .xls)</label><input id="excelFile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></div><p class="file-note">Se procesan las hojas CLIENTES, FACTURAS, EGRESOS, CHEQUES y SALDO EN CUENTAS. La importación actualiza o incorpora información sin borrar registros de Supabase. </p><div class="form-actions"><button class="btn" id="importBtn" onclick="importExcel()">IMPORTAR / ACTUALIZAR</button><button class="btn secondary" onclick="$('excelArea').innerHTML=''">CERRAR</button></div><div id="excelStatus" class="status"></div></div>`}
 function normHeader(v){return String(v??"").replace(/\r?\n/g," ").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")}
 function normSheet(v){return normHeader(v).replace(/_/g,"")}
 function pick(o,keys){for(let k of keys){let nk=normHeader(k);if(o[nk]!==undefined&&o[nk]!==null&&String(o[nk]).trim()!=="")return o[nk]}return null}
@@ -362,6 +317,45 @@ async function importExcel(){
     }catch(e){report.errors.push(label+" ("+(r.empresa||r.beneficiario||r.numero||r.detalle||"registro")+"): "+e.message);console.error(e)}
    }
   };
+  // CLIENTES: incorpora únicamente los nombres de empresa de la hoja CLIENTES.
+  await runSheet("CLIENTES",async()=>{
+   const matrix=sheetMatrix(wb,["clientes"]);
+   if(matrix===null){report.missing.push("CLIENTES");return}
+   let headerIndex=-1,companyIndex=-1;
+   for(let i=0;i<matrix.length;i++){
+    const headers=(matrix[i]||[]).map(normHeader);
+    const ix=headers.findIndex(h=>["empresa","nombre_de_empresa","cliente"].includes(h));
+    if(ix>=0){headerIndex=i;companyIndex=ix;break}
+   }
+   if(headerIndex<0){report.errors.push("CLIENTES: no se encontró la columna EMPRESA.");return}
+   const normCompany=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+   const names=[...new Map(matrix.slice(headerIndex+1).map(row=>String(row?.[companyIndex]??"").trim()).filter(Boolean).filter(v=>!["empresa","total","subtotal"].includes(normCompany(v))).map(v=>[normCompany(v),v])).values()];
+   report.processed["CLIENTES"]=names.length;
+   if(!names.length){report.empty.push("CLIENTES");return}
+   const {data:existing,error}=await sb.from("clientes").select("id,empresa");
+   if(error)throw error;
+   const index=new Map();
+   for(const item of existing||[]){const k=normCompany(item.empresa);if(!index.has(k))index.set(k,[]);index.get(k).push(item)}
+   for(const empresa of names){
+    try{
+     const matches=index.get(normCompany(empresa))||[];
+     if(matches.length>1){counts.duplicados++;continue}
+     if(matches.length===1){
+      if(matches[0].empresa!==empresa){
+       const {error:e}=await sb.from("clientes").update({empresa}).eq("id",matches[0].id);
+       if(e)throw e;
+       matches[0].empresa=empresa;
+      }
+      counts.actualizados++;
+     }else{
+      const {data:created,error:e}=await sb.from("clientes").insert({empresa}).select("id,empresa").single();
+      if(e)throw e;
+      counts.nuevos++;
+      if(created){if(!index.has(normCompany(empresa)))index.set(normCompany(empresa),[]);index.get(normCompany(empresa)).push(created)}
+     }
+    }catch(e){report.errors.push("CLIENTES ("+empresa+"): "+e.message);console.error(e)}
+   }
+  },report);
   // FACTURAS: lee cada bloque mensual, incluso los encabezados repetidos y los nombres nuevos de columnas.
   await runSheet("FACTURAS",()=>processRows("FACTURAS",["facturas"],o=>{
    let empresa=pick(o,["empresa"]);if(!empresa)return null;
