@@ -293,21 +293,17 @@ async function importExcel(){
    }
   };
   // FACTURAS: lee cada bloque mensual, incluso los encabezados repetidos y los nombres nuevos de columnas.
-  await runSheet("FACTURAS",async()=>{
-   const raw=sectionedSheetRows(wb,["facturas"],"FACTURAS");if(raw===null){report.missing.push("FACTURAS");return}if(!raw.length){report.empty.push("FACTURAS");return}
-   const rows=mappedRows(raw,o=>{
-    let empresa=pick(o,["empresa"]);if(!empresa)return null;
-    let fecha=excelDate(pick(o,["fecha_emision","fecha_de_emision","fecha"]));
-    let mes=fecha?fecha.slice(0,7)+"-01":excelDate(pick(o,["mes","periodo","section_month"]));
-    // Tomar el importe directamente de la columna MONTO Q. / monto_quetzales del Excel.
-    let celda=pick(o,["monto_quetzales","monto_q","monto_queztales","monto_q_","monto","monto_en_quetzales","monto_en_q","monto_en_quetzales_q","monto_factura","monto_factura_q","valor_factura","total","valor","importe"]);
-    let monto=typeof celda==="number"?celda:parseMoney(celda);if(monto===null)return null;
-    let motivo=pick(o,["motivo"]),dictamen=pick(o,["dictamen"]);
-    let fechaPago=realPaidDate(pick(o,["fecha_real_de_pago","fecha_pago","fecha_de_pago","fecha_cobro","fecha_de_cobro"]),dictamen);
-    return {mes,empresa:String(empresa).trim(),motivo:motivo==null?null:String(motivo).trim(),monto_quetzales:monto,fecha_emision:fecha,dictamen:dictamen==null?null:String(dictamen).trim(),fecha_pago:fechaPago};
-   });
-   report.processed.FACTURAS=rows.length;if(!rows.length){report.empty.push("FACTURAS");return}await importInvoiceRows(rows,counts,report);
-  },report);
+  await runSheet("FACTURAS",()=>processRows("FACTURAS",["facturas"],o=>{
+   let empresa=pick(o,["empresa"]);if(!empresa)return null;
+   let fecha=excelDate(pick(o,["fecha_emision","fecha_de_emision","fecha"]));
+   let mes=fecha?fecha.slice(0,7)+"-01":excelDate(pick(o,["mes","periodo","section_month"]));
+   let monto=parseMoney(pick(o,["monto_quetzales","monto_q","monto_queztales","monto_q_","monto","monto_en_quetzales","monto_en_q","monto_en_quetzales_q","monto_factura","monto_factura_q","valor_factura","total","valor","importe"]));
+   if(monto===null)return null;
+   let motivo=pick(o,["motivo"]);
+   let dictamen=pick(o,["dictamen"]);
+   let fechaPago=realPaidDate(pick(o,["fecha_real_de_pago","fecha_pago","fecha_de_pago","fecha_cobro","fecha_de_cobro"]),dictamen);
+   return {mes,empresa:String(empresa).trim(),motivo:motivo==null?null:String(motivo).trim(),monto_quetzales:monto,fecha_emision:fecha,dictamen:dictamen==null?null:String(dictamen).trim(),fecha_pago:fechaPago};
+  },"facturas",r=>r.fecha_emision?["empresa","fecha_emision","motivo"]:["mes","empresa","motivo"]),report);
   // EGRESOS: soporta el bloque histórico (NOMBRE/FECHA), los bloques MES/DETALLE y los bloques con FECHA DE EMISIÓN.
   await runSheet("EGRESOS",()=>processRows("EGRESOS",["egresos"],o=>{
    let detalle=pick(o,["detalle","descripcion","concepto","nombre","descripcion_del_egreso","detalle_del_egreso"]);if(!detalle)return null;
@@ -335,7 +331,7 @@ async function importExcel(){
   },report);
   // Actualiza en pantalla únicamente los módulos procesados.
   for(let n of ["Facturas","Egresos","Cheques","Saldo en cuentas"]){try{let m=MODULES[n],{data,error}=await sb.from(m.table).select("*");if(error)throw error;cache[n]=normalizeCrudRows(n,data||[]);if(n==="Saldo en cuentas")financialData.cuentas=data||[]}catch(e){report.errors.push("Lectura de "+n+": "+e.message)}}
-  if(importModule&&MODULES[importModule]&&!MODULES[importModule].custom){activeModule=importModule;$("homeView").style.display="none";$("sectionView").style.display="block";$("sectionTitle").textContent=importModule;setActive(importModule);filterCrud();}
+  showHome();
   let msg=`Importación finalizada. ${counts.nuevos} nuevos; ${counts.actualizados} actualizados; ${counts.duplicados} coincidencias duplicadas sin modificar; ${counts.omitidos} omitidos por no tener datos suficientes para identificarlos.`;if(Object.keys(report.processed).length)msg+=` Filas reconocidas: ${Object.entries(report.processed).map(([k,v])=>k+": "+v).join("; ")}.`;if(report.invoiceDuplicatesCollapsed)msg+=` ${report.invoiceDuplicatesCollapsed} filas repetidas de Facturas se consolidaron sin crear registros adicionales.`;
   if(cache.Facturas){let all=cache.Facturas;let withAmount=all.filter(r=>invoiceAmount(r)!==null).length;let withoutAmount=all.length-withAmount;msg+=` Facturas guardadas con monto: ${withAmount}; sin monto: ${withoutAmount}.`; }
   if(report.missing.length)msg+=` Hojas no encontradas: ${[...new Set(report.missing)].join(", ")}.`;
